@@ -1,94 +1,139 @@
 @if (home(); as data) {
   <section class="hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div class="hero-copy">
-        <span class="eyebrow">وظائف مجمّعة من مصادر متعددة</span>
-        <h1>وظيفتك الجاية،<br />في مكان واحد.</h1>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <h1>لاقي شغلك الجاي<br />من كل المصادر في مكان واحد.</h1>
         <p class="hero-sub">
-          بنجمع إعلانات الوظائف من مصادر مختلفة، ننضّفها ونشيل المكرر، ونرتّبها حسب الحداثة ووضوح
-          المرتب — بدل ما تتنقّل بين عشر مواقع.
+          إعلانات وظائف مجمّعة من مصادر متعددة في مصر والخليج، من غير تكرار، ومرتّبة حسب الحداثة
+          ووضوح المرتب.
         </p>
 
         <app-search-bar (searched)="search($event)" />
 
         <p class="popular">
-          <span>الأكثر بحثًا</span>
+          <span>بحث شائع</span>
           <a routerLink="/jobs" [queryParams]="{ q: 'Angular' }">Angular</a>
           <a routerLink="/jobs" [queryParams]="{ q: 'تسويق' }">تسويق</a>
           <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">عن بُعد</a>
           <a routerLink="/jobs" [queryParams]="{ q: 'محاسب' }">محاسبة</a>
+          <a routerLink="/jobs" [queryParams]="{ q: 'مبيعات' }">مبيعات</a>
         </p>
-        </div>
-
-        <aside class="hero-points" aria-label="مزايا وظّفني">
-          <ul>
-            <li>
-              <span class="n">01</span>
-              <div>
-                <strong>مصدر واحد للبحث</strong>
-                <p>بدل ما تفتح عشر مواقع كل يوم وتقارن بنفسك.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">02</span>
-              <div>
-                <strong>مرتب واضح قبل التقديم</strong>
-                <p>الوظائف اللي معلنة راتبها بتظهر بالرقم على طول.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">03</span>
-              <div>
-                <strong>تقديم على المصدر</strong>
-                <p>من غير وسيط، ومن غير ما تسجّل بيانات زيادة.</p>
-              </div>
-            </li>
-          </ul>
-        </aside>
       </div>
 
-      <div class="hero-stats">
-        <dl aria-label="أرقام سريعة">
-          <div>
-            <dt>وظيفة متاحة</dt>
-            <dd>{{ formatNumber(data.stats.jobs) }}</dd>
-          </div>
-          <div>
-            <dt>شركة</dt>
-            <dd>{{ formatNumber(data.stats.companies) }}</dd>
-          </div>
-          <div>
-            <dt>نُشرت اليوم</dt>
-            <dd>{{ formatNumber(data.stats.newToday) }}</dd>
-          </div>
-          <div>
-            <dt>عن بُعد</dt>
-            <dd>{{ formatNumber(data.stats.remote) }}</dd>
+      @if (data.stats.jobs > 0) {
+        <dl class="hero-stats" aria-label="أرقام سريعة">
+        <div>
+          <dd>{{ formatNumber(data.stats.jobs) }}</dd>
+          <dt>وظيفة متاحة</dt>
+        </div>
+        <div>
+          <dd>{{ formatNumber(data.stats.companies) }}</dd>
+          <dt>شركة</dt>
+        </div>
+        <div>
+          <dd>{{ formatNumber(data.stats.remote) }}</dd>
+          <dt>عن بُعد</dt>
+        </div>
+        <div>
+          <dd>{{ formatNumber(data.stats.newToday) }}</dd>
+          <dt>نُشرت اليوم</dt>
           </div>
         </dl>
-        <p class="stats-note">الأرقام بتتحدّث أوتوماتيك من المصادر المتصلة.</p>
-      </div>
+      }
     </div>
   </section>
 
   <section class="section container" id="categories">
     <div class="section-head">
       <div>
-        <h2>ابحث حسب المجال</h2>
-        <p>اختار تخصصك ووصل للوظائف المناسبة على طول.</p>
+        <h2>اختار مجالك</h2>
+        <p>ابدأ من التخصص اللي بتشتغل فيه.</p>
       </div>
       <a class="head-action" routerLink="/jobs">كل الوظائف ←</a>
     </div>
 
-    <nav class="category-list" aria-label="المجالات">
+    <nav class="cat-grid" aria-label="المجالات">
       @for (category of data.categories; track category.slug) {
-        <a class="category-link" [routerLink]="['/category', category.slug]">
-          <span class="category-name">{{ category.name }}</span>
-          <span class="category-count">{{ formatNumber(category.jobsCount) }}</span>
+        <a class="cat-tile" [routerLink]="['/category', category.slug]">
+          <span class="cat-ico" aria-hidden="true">
+            @switch (category.slug) {
+              @case ('programming') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              }
+              @case ('marketing') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 10v4h3l6 4V6l-6 4H4Zm12-2a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              }
+              @case ('sales') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              }
+              @case ('design') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20s2-6 6-10 8-4 10-2-2 6-6 10-10 2-10 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              }
+              @case ('engineering') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              }
+              @case ('finance') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19h16M6 19V9m6 10V9m6 10V9M4 9l8-4 8 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              }
+              @case ('health') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              }
+              @case ('support') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 13a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3.2" y="13" width="4" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="16.8" y="13" width="4" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              }
+              @case ('management') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 7.5a3 3 0 0 1 0 5.6M17.5 19a5.6 5.6 0 0 0-2-4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              }
+              @case ('logistics') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 7h9v9H3zM12 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              }
+              @case ('other') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><rect x="3.5" y="7.5" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              }
+              @case ('education') {
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 8.5 12 5l8 3.5-8 3.5-8-3.5Zm3 4.2V17c0 1 2.2 2 5 2s5-1 5-2v-4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              }
+              @default {
+                <svg viewBox="0 0 24 24" width="20" height="20"><rect x="3.5" y="7.5" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              }
+            }
+          </span>
+          <span class="cat-name">{{ category.name }}</span>
+          @if (category.jobsCount > 0) {
+            <span class="cat-count">{{ formatNumber(category.jobsCount) }} وظيفة</span>
+          }
         </a>
       }
     </nav>
+
+    @if ((data.stats.remoteRegions?.['worldwide'] ?? 0) > 0) {
+      <a
+        class="remote-band"
+        routerLink="/jobs"
+        [queryParams]="{ remote: 'true', remoteRegion: 'worldwide' }"
+      >
+        <span class="remote-band-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path
+              d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="remote-band-copy">
+          <strong>شغل ريموت من أي مكان في العالم</strong>
+          <span>
+            {{ formatNumber(data.stats.remoteRegions?.['worldwide'] ?? 0) }} وظيفة مفتوحة عالميًا — جنب
+            وظائف مصر والخليج.
+          </span>
+        </span>
+        <span class="remote-band-cta">اتفرج على الريموت ←</span>
+      </a>
+    }
   </section>
 
   <section class="section container">
@@ -103,7 +148,7 @@
     </div>
 
     @if (data.latest.data.length) {
-      <div class="job-list">
+      <div class="job-list job-grid">
         @for (job of data.latest.data; track job.id) {
           <app-job-card [job]="job" />
         }
@@ -117,30 +162,28 @@
   </section>
 
   <section class="section container">
-    <div class="how">
-      <div class="section-head">
-        <div>
-          <h2>إزاي وظّفني بيشتغل</h2>
-          <p>من الإعلان المتفرّق لحد ما تقدّم.</p>
-        </div>
+    <div class="section-head">
+      <div>
+        <h2>إزاي وظّفني بيشتغل</h2>
+        <p>من الإعلان المتفرّق لحد ما تقدّم.</p>
       </div>
+    </div>
 
-      <div class="steps">
-        <div class="step">
-          <span class="step-num">01</span>
-          <h3>بنجمع</h3>
-          <p>بنسحب الإعلانات من مصادر موثوقة بشكل دوري، من غير ما تفتح كل موقع لوحده.</p>
-        </div>
-        <div class="step">
-          <span class="step-num">02</span>
-          <h3>بننضّف ونرتّب</h3>
-          <p>بنشيل التكرار، نوحّد الصيغة، ونحسب أولوية لكل وظيفة حسب الحداثة ووضوح المرتب.</p>
-        </div>
-        <div class="step">
-          <span class="step-num">03</span>
-          <h3>بتقدّم من المصدر</h3>
-          <p>رابط التقديم بيوديك للجهة المعلنة الأصلية، ومعاك كل التفاصيل والمهارات المطلوبة.</p>
-        </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h3>بنجمع</h3>
+        <p>بنسحب الإعلانات من مصادر موثوقة بشكل دوري، من غير ما تفتح كل موقع لوحده.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <h3>بننضّف ونرتّب</h3>
+        <p>بنشيل التكرار، نوحّد الصيغة، ونحسب أولوية لكل وظيفة حسب الحداثة ووضوح المرتب.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <h3>بتقدّم من المصدر</h3>
+        <p>رابط التقديم بيوديك للجهة المعلنة الأصلية، ومعاك كل التفاصيل والمهارات المطلوبة.</p>
       </div>
     </div>
   </section>
@@ -155,19 +198,15 @@
         <a class="head-action" routerLink="/articles">كل المقالات ←</a>
       </div>
 
-      <div class="article-list">
+      <div class="article-cards">
         @for (article of data.articles.slice(0, 3); track article.id) {
-          <a class="article-row" [routerLink]="['/articles', article.slug]">
-            <span class="article-meta">
-              @if (article.category) {
-                <span class="badge">{{ article.category }}</span>
-              }
-            </span>
-            <span class="article-body">
-              <strong><bdi>{{ article.title }}</bdi></strong>
-              <span><bdi>{{ article.excerpt }}</bdi></span>
-            </span>
-            <span class="article-arrow" aria-hidden="true">←</span>
+          <a class="article-card" [routerLink]="['/articles', article.slug]">
+            @if (article.category) {
+              <span class="badge badge-primary">{{ article.category }}</span>
+            }
+            <strong><bdi>{{ article.title }}</bdi></strong>
+            <span class="article-excerpt"><bdi>{{ article.excerpt }}</bdi></span>
+            <span class="article-more">اقرأ ←</span>
           </a>
         }
       </div>
@@ -175,12 +214,12 @@
   }
 
   <section class="container">
-    <div class="cta-band">
+    <div class="employer">
       <div>
         <h2>عندك وظيفة وعايز تنشرها؟</h2>
-        <p>ابعتلنا تفاصيل الوظيفة وهنراجعها وننشرها على الموقع.</p>
+        <p>ابعتلنا تفاصيل الوظيفة، هنراجعها، وننشرها على الموقع مع رابط التقديم بتاعكم.</p>
       </div>
-      <a class="btn btn-primary" routerLink="/contact">تواصل معنا</a>
+      <a class="btn btn-primary" routerLink="/post-a-job">انشر وظيفة</a>
     </div>
   </section>
 } @else {

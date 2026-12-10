@@ -15,7 +15,7 @@ model Source {
   id         String    @id @default(cuid())
   key        String    @unique
   name       String
-  type       String    @default("api") // api | feed | scrape | demo
+  type       String    @default("api") // api | feed | scrape
   enabled    Boolean   @default(true)
   lastRunAt  DateTime?
   lastStatus String?
@@ -75,6 +75,8 @@ model Job {
   city           String?
   country        String?
   isRemote       Boolean   @default(false)
+  /// نطاق الريموت للوظائف عن بُعد: worldwide | mena | gulf | emea
+  remoteRegion   String?
   employmentType String? // full-time | part-time | contract | internship | freelance
   seniority      String? // junior | mid | senior | lead
   salaryMin      Int?
@@ -105,6 +107,7 @@ model Job {
   @@unique([sourceId, externalId])
   @@index([fingerprint])
   @@index([city])
+  @@index([remoteRegion])
   @@index([categoryId])
   @@index([score])
   @@index([postedAt])

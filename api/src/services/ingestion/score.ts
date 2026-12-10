@@ -15,7 +15,6 @@ const SOURCE_TRUST: Record<string, number> = {
   api: 0.8,
   feed: 0.7,
   scrape: 0.5,
-  demo: 0.3,
 };
 
 /**

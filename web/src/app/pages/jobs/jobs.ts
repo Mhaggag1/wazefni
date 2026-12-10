@@ -18,6 +18,7 @@ interface FilterState {
   type: string;
   skill: string;
   remote: boolean;
+  remoteRegion: string;
   salaryMin: string;
   postedWithin: string;
   sort: string;
@@ -36,6 +37,7 @@ const EMPTY_FILTERS: FilterState = {
   type: '',
   skill: '',
   remote: false,
+  remoteRegion: '',
   salaryMin: '',
   postedWithin: '',
   sort: 'relevant',
@@ -57,6 +59,15 @@ const POSTED_OPTIONS = [
 ];
 
 const SALARY_OPTIONS = [5_000, 10_000, 15_000, 25_000, 40_000];
+
+const REMOTE_REGION_OPTIONS = [
+  { value: 'worldwide', label: 'عالمي — من أي مكان' },
+  { value: 'mena', label: 'الشرق الأوسط وشمال أفريقيا' },
+  { value: 'gulf', label: 'الخليج' },
+  { value: 'emea', label: 'أوروبا والشرق الأوسط وأفريقيا' },
+  { value: 'apac', label: 'آسيا والمحيط الهادئ' },
+  { value: 'americas', label: 'الأمريكتين' },
+];
 
 @Component({
   selector: 'app-jobs',
@@ -83,6 +94,7 @@ export class JobsPage {
   protected readonly employmentOptions = EMPLOYMENT_OPTIONS;
   protected readonly postedOptions = POSTED_OPTIONS;
   protected readonly salaryOptions = SALARY_OPTIONS;
+  protected readonly remoteRegionOptions = REMOTE_REGION_OPTIONS;
   protected readonly formatNumber = formatNumber;
   protected readonly apiUrl = environment.apiUrl;
 
@@ -95,6 +107,10 @@ export class JobsPage {
     const filters = this.filters();
     if (filters.q) return `نتائج البحث عن «${filters.q}»`;
     if (this.activeCategory()) return `وظائف ${this.activeCategory()!.name}`;
+    if (filters.remoteRegion) {
+      const label = REMOTE_REGION_OPTIONS.find((option) => option.value === filters.remoteRegion);
+      return `وظائف ريموت — ${label?.label ?? filters.remoteRegion}`;
+    }
     if (filters.remote) return 'وظائف عن بُعد';
     if (filters.city) return `وظائف في ${filters.city}`;
     return 'كل الوظائف';
@@ -103,8 +119,16 @@ export class JobsPage {
   protected readonly totalLabel = computed(() => {
     const total = this.list()?.meta.total;
     if (total === undefined) return 'جاري التحميل...';
+    if (total === 0) return 'لسه مفيش إعلانات';
     return `${formatNumber(total)} وظيفة متاحة`;
   });
+
+  /** سطر تحت العنوان — بيتغيّر لما القاعدة تبقى فاضية بدل ما نعرض "٠ وظيفة" */
+  protected readonly pageSub = computed(() =>
+    this.list()?.meta.total === 0
+      ? 'الموقع بيعرض الإعلانات اللي بتيجي من المصادر بس — أول ما تنزل وظائف حقيقية هتظهر هنا.'
+      : `${this.totalLabel()} — محدّثة أوتوماتيك من مصادر متعددة.`,
+  );
 
   protected readonly page = computed(() => this.list()?.meta.page ?? 1);
   protected readonly totalPages = computed(() => this.list()?.meta.totalPages ?? 1);
@@ -124,6 +148,14 @@ export class JobsPage {
       });
     }
     if (filters.remote) chips.push({ key: 'remote', label: 'عن بُعد', patch: { remote: null } });
+    if (filters.remoteRegion) {
+      const label = REMOTE_REGION_OPTIONS.find((option) => option.value === filters.remoteRegion);
+      chips.push({
+        key: 'remoteRegion',
+        label: `ريموت ${label?.label ?? filters.remoteRegion}`,
+        patch: { remoteRegion: null },
+      });
+    }
     if (filters.salaryMin) {
       chips.push({
         key: 'salaryMin',
@@ -162,6 +194,7 @@ export class JobsPage {
           filters.skill ||
           filters.type ||
           filters.remote ||
+          filters.remoteRegion ||
           filters.salaryMin ||
           filters.postedWithin,
       );
@@ -232,6 +265,7 @@ export class JobsPage {
       skill: null,
       type: null,
       remote: null,
+      remoteRegion: null,
       salaryMin: null,
       postedWithin: null,
       page: null,
@@ -272,6 +306,7 @@ export class JobsPage {
       type: query.get('type') ?? '',
       skill: query.get('skill') ?? '',
       remote: query.get('remote') === 'true',
+      remoteRegion: query.get('remoteRegion') ?? '',
       salaryMin: query.get('salaryMin') ?? '',
       postedWithin: query.get('postedWithin') ?? '',
       sort: query.get('sort') ?? 'relevant',

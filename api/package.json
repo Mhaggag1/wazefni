@@ -21,6 +21,7 @@
     "seed": "tsx prisma/seed.ts",
     "preingest": "npm run env:init",
     "ingest": "tsx src/scripts/ingest-cli.ts",
+    "purge:demo": "tsx src/scripts/purge-demo.ts",
     "jsearch:plan": "tsx src/scripts/jsearch-plan.ts",
     "presmoke": "npm run env:init",
     "smoke": "tsx src/scripts/smoke.ts"

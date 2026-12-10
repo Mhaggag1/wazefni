@@ -20,13 +20,12 @@ adminRouter.use((req, res, next) => {
   next();
 });
 
-/** POST /api/admin/ingest  { source?: string, includeDemo?: boolean } */
+/** POST /api/admin/ingest  { source?: string } */
 adminRouter.post('/ingest', async (req, res) => {
   const source = typeof req.body?.source === 'string' ? req.body.source : undefined;
-  const includeDemo = req.body?.includeDemo !== false;
 
   try {
-    const results = await runIngestion({ only: source ? [source] : undefined, includeDemo });
+    const results = await runIngestion({ only: source ? [source] : undefined });
     res.json({ data: results });
   } catch (error) {
     res.status(500).json({ error: 'ingest_failed', message: (error as Error).message });

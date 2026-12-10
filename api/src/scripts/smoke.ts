@@ -24,8 +24,9 @@ const checks: Check[] = [
     name: 'jobs list',
     path: '/api/jobs?limit=3',
     expect: (body) => {
+      // قاعدة فاضية حالة مشروعة — المهم إن الشكل صح مش إن فيه وظائف
       const data = pick(body).data;
-      return Array.isArray(data) && data.length > 0 ? null : 'expected non-empty data[]';
+      return Array.isArray(data) ? null : 'expected data[]';
     },
   },
   {
@@ -94,16 +95,15 @@ async function main(): Promise<void> {
   console.log(`[smoke] target: ${base}\n`);
 
   const slug = await firstJobSlug();
+  const active = slug ? checks : checks.filter((check) => !check.path.includes('{first-slug}'));
   if (!slug) {
-    console.error('[smoke] FAIL — مفيش وظائف في القاعدة. شغّل `npm run seed` الأول.');
-    process.exitCode = 1;
-    return;
+    console.log('[smoke] ملاحظة: مفيش وظائف في القاعدة — اتخطينا اختبار تفاصيل الوظيفة.\n');
   }
 
   let failures = 0;
 
-  for (const check of checks) {
-    const path = check.path.replace('{first-slug}', encodeURIComponent(slug));
+  for (const check of active) {
+    const path = check.path.replace('{first-slug}', encodeURIComponent(slug ?? ''));
     try {
       const response = await fetch(`${base}${path}`);
       const contentType = response.headers.get('content-type') ?? '';
@@ -124,10 +124,10 @@ async function main(): Promise<void> {
 
   console.log('');
   if (failures > 0) {
-    console.error(`[smoke] ${failures} من ${checks.length} فشلوا.`);
+    console.error(`[smoke] ${failures} من ${active.length} فشلوا.`);
     process.exitCode = 1;
   } else {
-    console.log(`[smoke] كل الـ ${checks.length} endpoints شغالين ✓`);
+    console.log(`[smoke] كل الـ ${active.length} endpoints شغالين ✓`);
   }
 }
 

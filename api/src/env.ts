@@ -1,4 +1,19 @@
-import 'dotenv/config';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'dotenv';
+
+/**
+ * بنقرأ .env من مكان الملف نفسه مش من فولدر التشغيل، عشان مايفرقش تشغّل من api/ ولا من روت الريبو.
+ * api/.env هو الأساس، و.env اللي في روت الريبو بيكمّل أي متغير ناقص (لو موجود).
+ * القيمة الفاضية بتتعتبر "مش متظبطة" — عشان ملف api/.env اللي بيتولد من .env.example
+ * ميقفلش على مفتاح حقيقي موجود في .env التاني أو في متغيرات النظام.
+ */
+for (const file of [join(__dirname, '..', '.env'), join(__dirname, '..', '..', '.env')]) {
+  if (!existsSync(file)) continue;
+  for (const [key, value] of Object.entries(parse(readFileSync(file)))) {
+    if (!process.env[key]?.trim()) process.env[key] = value;
+  }
+}
 
 function num(value: string | undefined, fallback: number): number {
   const parsed = Number(value);

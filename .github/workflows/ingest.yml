@@ -1,0 +1,53 @@
+# تشغيل سحب الوظائف من برّه Render.
+#
+# ليه؟ الـ cron جوّه عملية الـ API، وعلى خطة Render المجانية السيرفس بينام بعد
+# ١٥ دقيقة سكون فالـ cron مش بيضرب في معاده. الـ workflow ده بيصحّي السيرفس
+# ويضرب POST /api/admin/ingest كل ٦ ساعات.
+#
+# المطلوب مرة واحدة في GitHub: Settings → Secrets and variables → Actions
+#   INGEST_URL   = https://<اسم-السيرفس>.onrender.com
+#   ADMIN_TOKEN  = نفس قيمة ADMIN_TOKEN اللي في env الـ API
+name: ingest
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: استدعاء /api/admin/ingest
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          set -u
+          if [ -z "${INGEST_URL}" ] || [ -z "${ADMIN_TOKEN}" ]; then
+            echo "::error::لازم تسجّل INGEST_URL و ADMIN_TOKEN في Secrets"
+            exit 1
+          fi
+
+          url="${INGEST_URL%/}/api/admin/ingest"
+          body=$(mktemp)
+          code=$(curl -sS -o "$body" -w '%{http_code}' --max-time 240 \
+            -X POST "$url" \
+            -H "x-admin-token: ${ADMIN_TOKEN}" \
+            -H 'content-type: application/json' \
+            -d '{}' || echo 'timeout')
+
+          echo "HTTP: $code"
+          head -c 2000 "$body" 2>/dev/null || true
+
+          case "$code" in
+            200) echo "السحب خلص" ;;
+            000|timeout) echo "::warning::الطلب عدّى الـ 240 ثانية — السحب بيكمّل على السيرفر" ;;
+            401) echo "::error::توكن غلط (401) — ADMIN_TOKEN مش مطابق" ; exit 1 ;;
+            *)   echo "::error::فشل بـ $code" ; exit 1 ;;
+          esac

@@ -77,9 +77,11 @@
 .job-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding-block: var(--s4);
-  border-bottom: 1px solid var(--line);
+  margin: var(--s4) 0 0;
+  padding: var(--s4) var(--s5);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .job-facts > div {
@@ -182,10 +184,11 @@
 }
 
 .apply-card {
-  padding: var(--s4);
+  padding: var(--s5);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .apply-card h2 {

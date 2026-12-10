@@ -1,5 +1,5 @@
 import { prisma } from '../src/db';
-import { runIngestion, seedSkills } from '../src/services/ingestion';
+import { seedSkills } from '../src/services/ingestion';
 import { CATEGORIES } from '../src/services/ingestion/taxonomy';
 import { ARTICLES } from './articles';
 
@@ -41,10 +41,6 @@ async function main() {
       },
     });
   }
-
-  console.log('— ingesting demo jobs');
-  const results = await runIngestion({ only: ['demo'], prune: false });
-  console.table(results);
 
   const counts = await Promise.all([
     prisma.job.count(),

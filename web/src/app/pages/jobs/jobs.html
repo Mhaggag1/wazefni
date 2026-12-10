@@ -13,7 +13,7 @@
     </nav>
 
     <h1>{{ heading() }}</h1>
-    <p class="page-sub">{{ totalLabel() }} — محدّثة أوتوماتيك من مصادر متعددة.</p>
+    <p class="page-sub">{{ pageSub() }}</p>
   </div>
 </section>
 
@@ -121,6 +121,21 @@
       <span>وظائف عن بُعد فقط</span>
     </label>
 
+    <div class="field">
+      <label class="field-label" for="filter-region">نطاق الريموت</label>
+      <select
+        id="filter-region"
+        class="select"
+        [value]="filters().remoteRegion"
+        (change)="pick('remoteRegion', $any($event.target).value)"
+      >
+        <option value="">كل النطاقات</option>
+        @for (option of remoteRegionOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
     <div class="filter-actions">
       <button class="btn btn-soft btn-sm" type="submit">تطبيق</button>
       <button class="btn-link" type="button" (click)="reset()">مسح الكل</button>
@@ -128,8 +143,9 @@
   </aside>
 
   <div class="jobs-main">
-    <div class="toolbar">
-      <span class="results-count">{{ totalLabel() }}</span>
+    @if (!list() || list()!.data.length) {
+      <div class="toolbar">
+        <span class="results-count">{{ totalLabel() }}</span>
       <label class="sort-field">
         <span class="field-label">ترتيب حسب</span>
         <select
@@ -141,8 +157,9 @@
           <option value="latest">الأحدث</option>
           <option value="salary">الأعلى مرتبًا</option>
         </select>
-      </label>
-    </div>
+        </label>
+      </div>
+    }
 
     @if (chips().length) {
       <div class="active-chips">
@@ -162,9 +179,14 @@
       </div>
     } @else if (list()!.data.length === 0) {
       <div class="empty-state">
-        <strong>مفيش وظائف مطابقة للفلاتر دي</strong>
-        <p>جرّب تشيل بعض الفلاتر أو تدوّر بمصطلح أعم.</p>
-        <button class="btn btn-soft btn-sm" type="button" (click)="reset()">مسح الفلاتر</button>
+        @if (chips().length) {
+          <strong>مفيش وظائف مطابقة للفلاتر دي</strong>
+          <p>جرّب تشيل بعض الفلاتر أو تدوّر بمصطلح أعم.</p>
+          <button class="btn btn-soft btn-sm" type="button" (click)="reset()">مسح الفلاتر</button>
+        } @else {
+          <strong>مفيش وظائف منشورة دلوقتي</strong>
+          <p>بنعرض الإعلانات اللي بتيجي من المصادر بس — أول ما تنزل وظائف حقيقية هتلاقيها هنا.</p>
+        }
       </div>
     } @else {
       <div class="job-list">

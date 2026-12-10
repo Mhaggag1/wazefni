@@ -1,7 +1,13 @@
 import { fingerprintOf, uniqueSlug } from '../../lib/slug';
 import { decodeEntities, sanitizeHtml, stripHtml } from '../../lib/html';
 import { parseSalaryRange, truncate, extractSkills } from '../../lib/text';
-import { detectCategory, detectEmploymentType, detectRemote, detectSeniority } from './taxonomy';
+import {
+  detectCategory,
+  detectEmploymentType,
+  detectRemote,
+  detectRemoteRegion,
+  detectSeniority,
+} from './taxonomy';
 import type { RawJob } from './types';
 
 export interface NormalizedJob {
@@ -12,6 +18,7 @@ export interface NormalizedJob {
   city: string | null;
   country: string | null;
   isRemote: boolean;
+  remoteRegion: string | null;
   employmentType: string | null;
   seniority: string | null;
   salaryMin: number | null;
@@ -28,6 +35,10 @@ export interface NormalizedJob {
 }
 
 const VALID_URL = /^https?:\/\//i;
+
+/** مكان بيوصف نطاق ريموت مش دولة ("Home based - EMEA"، "Worldwide"، "Remote") */
+const REMOTE_PLACE =
+  /^(home[\s-]*based|remote|anywhere|worldwide|global|distributed|fully remote|work from home|wfh|emea|mena|apac|americas|latam|europe)\b/i;
 
 /** أسماء الدول بالإنجليزي/الأكواد → تسمية عربية موحّدة (عشان الفلاتر متبقاش مكررة) */
 const COUNTRY_LABELS: Record<string, string> = {
@@ -50,7 +61,44 @@ const COUNTRY_LABELS: Record<string, string> = {
   om: 'عمان',
   jordan: 'الأردن',
   jo: 'الأردن',
+  lebanon: 'لبنان',
+  iraq: 'العراق',
+  morocco: 'المغرب',
+  tunisia: 'تونس',
+  algeria: 'الجزائر',
+  turkey: 'تركيا',
+  pakistan: 'باكستان',
+  india: 'الهند',
+  spain: 'إسبانيا',
+  germany: 'ألمانيا',
+  france: 'فرنسا',
+  netherlands: 'هولندا',
+  poland: 'بولندا',
+  portugal: 'البرتغال',
+  'united kingdom': 'بريطانيا',
+  uk: 'بريطانيا',
+  'united states': 'الولايات المتحدة',
+  usa: 'الولايات المتحدة',
+  us: 'الولايات المتحدة',
 };
+
+/**
+ * بعض الـ ATS بتحط ولاية أمريكية في خانة الدولة ("NY"، "California").
+ * دي مش دولة، فبنخليها فاضية بدل ما تظهر كدولة في الفلتر.
+ */
+const US_STATES = new Set([
+  'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'de', 'fl', 'ga', 'hi', 'id', 'il', 'in', 'ia', 'ks',
+  'ky', 'la', 'me', 'md', 'ma', 'mi', 'mn', 'ms', 'mo', 'mt', 'ne', 'nv', 'nh', 'nj', 'nm', 'ny',
+  'nc', 'nd', 'oh', 'ok', 'or', 'pa', 'ri', 'sc', 'sd', 'tn', 'tx', 'ut', 'vt', 'va', 'wa', 'wv',
+  'wi', 'wy', 'dc',
+  'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware',
+  'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky',
+  'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi',
+  'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico',
+  'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania',
+  'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont',
+  'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming',
+]);
 
 /** أشهر مدن مصر والخليج → تسمية عربية موحّدة */
 const CITY_LABELS: Record<string, string> = {
@@ -122,22 +170,42 @@ export function normalizeRawJob(raw: RawJob, now = new Date()): NormalizedJob {
   const searchText = `${title}\n${description}\n${raw.employmentType ?? ''}`;
   const category = detectCategory(searchText);
 
+  // بناخد المرتب من حقول المصدر بس. الوصف الحر بيحتوي أرقام مالهاش علاقة
+  // بالمرتب (ميزانية تدريب، حوافز بالنسبة المئوية) فاستخراجه من النص بيعطي أرقام غلط.
   const parsedSalary = parseSalaryRange(
-    raw.salaryRaw ||
-      [raw.salaryMin, raw.salaryMax, raw.currency].filter(Boolean).join(' ') ||
-      extractSalaryHint(description),
+    raw.salaryRaw || [raw.salaryMin, raw.salaryMax, raw.currency].filter(Boolean).join(' '),
   );
 
   const salaryMin = raw.salaryMin ?? parsedSalary?.min ?? null;
   const salaryMax = raw.salaryMax ?? parsedSalary?.max ?? null;
 
-  const country = label(raw.country, COUNTRY_LABELS);
+  let country = label(raw.country, COUNTRY_LABELS);
   let city = label(raw.city, CITY_LABELS);
+  // ولاية أمريكية في خانة الدولة = مش دولة
+  if (country && US_STATES.has(country.toLowerCase())) {
+    country = null;
+    if (city && US_STATES.has(city.toLowerCase())) city = null;
+  }
   // لو المصدر حط اسم الدولة في خانة المدينة (مثل "Egypt") نعتبرها غير محددة
   if (city && country && (city === country || COUNTRY_LABELS[city.toLowerCase()] === country)) {
     city = null;
   }
-  const isRemote = raw.isRemote ?? detectRemote(searchText);
+  const placeText = `${raw.city ?? ''} ${raw.country ?? ''}`.trim();
+  const remotePlace = Boolean(placeText) && REMOTE_PLACE.test(placeText);
+  // "Home based - EMEA" أو "Worldwide" مش دولة — بتتحول لنطاق ريموت
+  if (remotePlace) {
+    city = null;
+    country = null;
+  }
+  // لو المصدر قال صراحة إنها مش ريموت، بنثق فيه؛ لو سايبها فاضية بنستنتج من النص
+  const isRemote =
+    raw.isRemote === false
+      ? remotePlace
+      : Boolean(raw.isRemote) || remotePlace || detectRemote(searchText);
+  // نطاق الريموت: من المصدر لو بيحدده، وإلا من نص الإعلان/الموقع
+  const remoteRegion = isRemote
+    ? (raw.remoteRegion ?? detectRemoteRegion(placeText, searchText))
+    : null;
 
   const fingerprint = fingerprintOf([title, company, city ?? (isRemote ? 'remote' : '')]);
 
@@ -149,12 +217,13 @@ export function normalizeRawJob(raw: RawJob, now = new Date()): NormalizedJob {
     city,
     country,
     isRemote,
+    remoteRegion,
     employmentType: raw.employmentType ?? detectEmploymentType(searchText) ?? 'full-time',
     seniority: detectSeniority(title),
     salaryMin,
     salaryMax,
     currency: raw.currency ?? parsedSalary?.currency ?? null,
-    salaryPeriod: raw.salaryPeriod ?? parsedSalary?.period ?? (salaryMin ? 'month' : null),
+    salaryPeriod: raw.salaryPeriod ?? parsedSalary?.period ?? null,
     sourceUrl: url,
     externalId: String(raw.externalId),
     postedAt: raw.postedAt ? validDate(raw.postedAt, now) : now,
@@ -165,12 +234,3 @@ export function normalizeRawJob(raw: RawJob, now = new Date()): NormalizedJob {
   };
 }
 
-/** بيدوّر على جملة فيها أرقام + عملة داخل الوصف */
-function extractSalaryHint(description: string): string {
-  const lines = description.split(/\n|\.|،/);
-  const hint = lines.find((line) =>
-    /(salary|الراتب|المرتب|مرتب|يبدأ من|ريال|جنيه|درهم|egp|sar|aed|usd|\$)/i.test(line) &&
-    /\d{3,}/.test(line),
-  );
-  return hint?.trim() ?? '';
-}

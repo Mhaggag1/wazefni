@@ -166,6 +166,21 @@ export function detectRemote(text: string): boolean {
   return /(remote|work from home|wfh|anywhere|عن بعد|من المنزل|عمل مرن|ريمونت)/.test(value);
 }
 
+/** نطاق الريموت: عالمي / الشرق الأوسط / الخليج / أوروبا والشرق الأوسط وأفريقيا */
+export type RemoteRegion = 'worldwide' | 'mena' | 'gulf' | 'emea' | 'apac' | 'americas';
+
+export function detectRemoteRegion(...values: Array<string | null | undefined>): RemoteRegion | null {
+  const text = normalizeText(values.filter(Boolean).join(' '));
+  if (!text) return null;
+  if (/(worldwide|anywhere|global|fully remote|remote first|من أي مكان|العالم)/.test(text)) return 'worldwide';
+  if (/(emea|europe middle east|europe, middle east)/.test(text)) return 'emea';
+  if (/(apac|asia pacific|asia-pacific)/.test(text)) return 'apac';
+  if (/(americas|latam|latin america|north america|south america)/.test(text)) return 'americas';
+  if (/(mena|middle east|north africa|الشرق الأوسط)/.test(text)) return 'mena';
+  if (/(gulf|gcc|ksa|uae|saudi|qatar|kuwait|bahrain|oman|الخليج)/.test(text)) return 'gulf';
+  return null;
+}
+
 export const SKILL_NAMES = [
   'JavaScript', 'TypeScript', 'Angular', 'React', 'Vue.js', 'Next.js', 'Node.js', 'Express.js',
   'NestJS', 'Python', 'Django', 'Flask', 'PHP', 'Laravel', 'Java', 'Spring Boot', 'C#', '.NET',

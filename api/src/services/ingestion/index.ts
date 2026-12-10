@@ -4,13 +4,25 @@ import { slugify } from '../../lib/slug';
 import { normalizeRawJob } from './normalize';
 import { computeJobScore } from './score';
 import { adzunaSource } from './sources/adzuna';
-import { demoSource } from './sources/demo';
+import { ashbySource, greenhouseSource, leverSource, workableSource } from './sources/ats';
+import { careerjetSource } from './sources/careerjet';
 import { joobleSource } from './sources/jooble';
 import { jsearchSource } from './sources/jsearch';
+import { remoteOkSource } from './sources/remoteok';
 import { CATEGORIES, SKILL_NAMES } from './taxonomy';
 import type { JobSource } from './types';
 
-export const ALL_SOURCES: JobSource[] = [demoSource, adzunaSource, joobleSource, jsearchSource];
+export const ALL_SOURCES: JobSource[] = [
+  adzunaSource,
+  joobleSource,
+  jsearchSource,
+  remoteOkSource,
+  careerjetSource,
+  greenhouseSource,
+  leverSource,
+  ashbySource,
+  workableSource,
+];
 
 export interface SourceRunResult {
   source: string;
@@ -27,19 +39,17 @@ export interface SourceRunResult {
 
 const CATEGORY_BY_SLUG = new Map(CATEGORIES.map((category) => [category.slug, category]));
 
-/** المصادر الجاهزة للتشغيل: demo دايمًا + أي مصدر مفاتيحه موجودة */
-export function selectSources(only?: string[], includeDemo = true): JobSource[] {
-  return ALL_SOURCES.filter((source) => {
-    if (only?.length) return only.includes(source.key);
-    if (source.key === 'demo') return includeDemo;
-    return source.isConfigured();
-  });
+/** المصادر الجاهزة للتشغيل: اللي مفاتيحه موجودة بس — مفيش أي بيانات تجريبية */
+export function selectSources(only?: string[]): JobSource[] {
+  return ALL_SOURCES.filter((source) =>
+    only?.length ? only.includes(source.key) : source.isConfigured(),
+  );
 }
 
 export async function runIngestion(
-  options: { only?: string[]; includeDemo?: boolean; prune?: boolean } = {},
+  options: { only?: string[]; prune?: boolean } = {},
 ): Promise<SourceRunResult[]> {
-  const sources = selectSources(options.only, options.includeDemo ?? true);
+  const sources = selectSources(options.only);
   const results: SourceRunResult[] = [];
 
   for (const source of sources) {
@@ -72,6 +82,19 @@ async function runSource(source: JobSource): Promise<SourceRunResult> {
     durationMs: 0,
     status: 'ok',
   };
+
+  // مصدر من غير مفاتيح: منسجّلش له تشغيل ناجح وهمي — بنعلّمه skipped
+  if (!source.isConfigured()) {
+    result.status = 'skipped';
+    result.message = 'المفاتيح مش متظبطة';
+    result.durationMs = Date.now() - startedAt;
+    await prisma.source.update({
+      where: { id: record.id },
+      data: { lastRunAt: new Date(), lastStatus: 'skipped', lastError: null },
+    });
+    console.log(`[ingest:${source.key}] skipped — مفاتيحه مش موجودة`);
+    return result;
+  }
 
   try {
     const rawJobs = await source.fetchJobs();
@@ -169,12 +192,15 @@ async function persistJob(
         title: job.title,
         description: betterDescription ?? sameSourceJob.description,
         descriptionHtml: sameSourceJob.descriptionHtml ?? job.descriptionHtml,
-        salaryMin: sameSourceJob.salaryMin ?? job.salaryMin,
-        salaryMax: sameSourceJob.salaryMax ?? job.salaryMax,
-        currency: sameSourceJob.currency ?? job.currency,
-        salaryPeriod: sameSourceJob.salaryPeriod ?? job.salaryPeriod,
-        city: sameSourceJob.city ?? job.city,
-        country: sameSourceJob.country ?? job.country,
+        // نفس المصدر: القيم الجديدة بتغلب، عشان أي تصحيح في التطبيع يوصل للصفوف القديمة
+        salaryMin: job.salaryMin,
+        salaryMax: job.salaryMax,
+        currency: job.currency,
+        salaryPeriod: job.salaryPeriod,
+        city: job.city,
+        country: job.country,
+        isRemote: job.isRemote,
+        remoteRegion: job.remoteRegion,
         postedAt: sameSourceJob.postedAt ?? job.postedAt,
         score: Math.max(sameSourceJob.score, score),
         lastSeenAt: new Date(),
@@ -202,6 +228,9 @@ async function persistJob(
         currency: duplicate.currency ?? job.currency,
         salaryPeriod: duplicate.salaryPeriod ?? job.salaryPeriod,
         city: duplicate.city ?? job.city,
+        country: duplicate.country ?? job.country,
+        isRemote: duplicate.isRemote || job.isRemote,
+        remoteRegion: duplicate.remoteRegion ?? job.remoteRegion,
         description:
           job.description.length > duplicate.description.length
             ? job.description
@@ -223,6 +252,7 @@ async function persistJob(
       city: job.city,
       country: job.country,
       isRemote: job.isRemote,
+      remoteRegion: job.remoteRegion,
       employmentType: job.employmentType,
       seniority: job.seniority,
       salaryMin: job.salaryMin,
@@ -278,7 +308,7 @@ async function ensureSkills(skills: string[]): Promise<string[]> {
 export async function pruneStaleJobs(days = 45): Promise<number> {
   const cutoff = new Date(Date.now() - days * 86_400_000);
   const { count } = await prisma.job.deleteMany({
-    where: { lastSeenAt: { lt: cutoff }, source: { type: { not: 'demo' } } },
+    where: { lastSeenAt: { lt: cutoff } },
   });
   if (count) console.log(`[ingest] pruned ${count} stale jobs`);
   return count;

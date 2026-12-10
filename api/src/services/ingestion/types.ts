@@ -9,6 +9,8 @@ export interface RawJob {
   city?: string | null;
   country?: string | null;
   isRemote?: boolean | null;
+  /** نطاق الريموت لو الوظيفة عن بُعد (worldwide | mena | gulf | emea) */
+  remoteRegion?: string | null;
   employmentType?: string | null;
   salaryMin?: number | null;
   salaryMax?: number | null;
@@ -18,7 +20,7 @@ export interface RawJob {
   postedAt?: Date | null;
 }
 
-export type SourceType = 'api' | 'feed' | 'scrape' | 'demo';
+export type SourceType = 'api' | 'feed' | 'scrape';
 
 export interface JobSource {
   key: string;

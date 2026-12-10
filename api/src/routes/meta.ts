@@ -179,7 +179,8 @@ metaRouter.get('/skills', async (_req, res) => {
 /** GET /api/stats — أرقام للـ homepage */
 metaRouter.get('/stats', async (_req, res) => {
   const dayAgo = new Date(Date.now() - 86_400_000);
-  const [jobs, companies, remote, withSalary, newToday, categories, sources] = await Promise.all([
+  const [jobs, companies, remote, withSalary, newToday, categories, sources, remoteRegions] =
+    await Promise.all([
     prisma.job.count(),
     prisma.company.count(),
     prisma.job.count({ where: { isRemote: true } }),
@@ -187,9 +188,25 @@ metaRouter.get('/stats', async (_req, res) => {
     prisma.job.count({ where: { createdAt: { gte: dayAgo } } }),
     prisma.category.count(),
     prisma.source.findMany({ select: { key: true, name: true, lastRunAt: true, lastStatus: true } }),
+    prisma.job.groupBy({
+      by: ['remoteRegion'],
+      where: { isRemote: true, remoteRegion: { not: null } },
+      _count: { _all: true },
+    }),
   ]);
 
   res.json({
-    data: { jobs, companies, remote, withSalary, newToday, categories, sources },
+    data: {
+      jobs,
+      companies,
+      remote,
+      withSalary,
+      newToday,
+      categories,
+      sources,
+      remoteRegions: Object.fromEntries(
+        remoteRegions.map((row) => [row.remoteRegion, row._count._all]),
+      ),
+    },
   });
 });
