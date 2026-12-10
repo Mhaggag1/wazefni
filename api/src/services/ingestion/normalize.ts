@@ -186,6 +186,16 @@ export function normalizeRawJob(raw: RawJob, now = new Date()): NormalizedJob {
     country = null;
     if (city && US_STATES.has(city.toLowerCase())) city = null;
   }
+  // "United Kingdom - Deliveroo" أو "Remote - EMEA": بناخد الجزء الأخير بس
+  if (country && country.includes(' - ')) {
+    const tail = country.split(' - ').pop()?.trim() ?? '';
+    country = tail ? (COUNTRY_LABELS[tail.toLowerCase()] ?? tail) : null;
+  }
+  // لو المصدر حط مدينة في خانة الدولة ("Cairo") بننقلها للمدينة
+  if (country && CITY_LABELS[country.toLowerCase()]) {
+    if (!city) city = CITY_LABELS[country.toLowerCase()];
+    country = null;
+  }
   // لو المصدر حط اسم الدولة في خانة المدينة (مثل "Egypt") نعتبرها غير محددة
   if (city && country && (city === country || COUNTRY_LABELS[city.toLowerCase()] === country)) {
     city = null;
