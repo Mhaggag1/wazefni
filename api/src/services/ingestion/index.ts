@@ -191,7 +191,7 @@ async function persistJob(
       data: {
         title: job.title,
         description: betterDescription ?? sameSourceJob.description,
-        descriptionHtml: sameSourceJob.descriptionHtml ?? job.descriptionHtml,
+        descriptionHtml: job.descriptionHtml ?? sameSourceJob.descriptionHtml,
         // نفس المصدر: القيم الجديدة بتغلب، عشان أي تصحيح في التطبيع يوصل للصفوف القديمة
         salaryMin: job.salaryMin,
         salaryMax: job.salaryMax,

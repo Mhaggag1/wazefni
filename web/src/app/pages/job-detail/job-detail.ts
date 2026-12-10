@@ -85,6 +85,12 @@ export class JobDetailPage {
   protected readonly formatNumber = formatNumber;
   protected readonly absoluteDate = absoluteDate;
 
+  /** وصف HTML جاهز من المصدر (منقّى على السيرفر)، بنعرضه بدل النص العادي لو موجود */
+  protected readonly descriptionHtml = computed(() => {
+    const html = this.job()?.descriptionHtml?.trim() ?? '';
+    return html.length > 40 ? html : null;
+  });
+
   protected readonly paragraphs = computed(() => {
     const text = this.job()?.description ?? '';
     return text
