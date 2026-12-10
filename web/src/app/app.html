@@ -1,0 +1,82 @@
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" routerLink="/" aria-label="وظّفني — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">و</span>
+      <span class="brand-text">
+        <strong>وظّفني</strong>
+        <small>وظائف في مكان واحد</small>
+      </span>
+    </a>
+
+    <nav id="main-navigation" class="main-nav" [class.open]="menuOpen()" aria-label="التنقل الرئيسي">
+      <a routerLink="/jobs" routerLinkActive="active">الوظائف</a>
+      <a routerLink="/articles" routerLinkActive="active">المقالات</a>
+      <a routerLink="/about" routerLinkActive="active">من نحن</a>
+      <a routerLink="/contact" routerLinkActive="active">تواصل معنا</a>
+      <a class="btn btn-primary nav-cta" routerLink="/jobs">تصفح الوظائف</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-primary btn-sm desktop-cta" routerLink="/jobs">تصفح الوظائف</a>
+      <button
+        class="menu-toggle"
+        type="button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="main-navigation"
+        aria-label="القائمة"
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" routerLink="/">
+        <span class="brand-mark" aria-hidden="true">و</span>
+        <span class="brand-text"><strong>وظّفني</strong></span>
+      </a>
+      <p>
+        منصة تجميع إعلانات وظائف من مصادر متعددة، بترتيب أوضح وبحث أسرع. الإعلانات مملوكة لأصحابها،
+        ورابط التقديم بيوديك للمصدر الأصلي.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3>اكتشف</h3>
+      <a routerLink="/jobs">كل الوظائف</a>
+      <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">وظائف عن بُعد</a>
+      <a routerLink="/jobs" [queryParams]="{ sort: 'salary' }">أعلى المرتبات</a>
+      <a routerLink="/articles">المقالات</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>الموقع</h3>
+      <a routerLink="/about">من نحن</a>
+      <a routerLink="/contact">تواصل معنا</a>
+      <a routerLink="/privacy">سياسة الخصوصية</a>
+      <a routerLink="/terms">شروط الاستخدام</a>
+      <button class="footer-link-btn" type="button" (click)="openCookieSettings()">
+        إعدادات الكوكيز
+      </button>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {{ year }} وظّفني. جميع الحقوق محفوظة.</p>
+    <p class="footer-note">
+      إعلانات الوظائف مجمّعة من مصادر خارجية — راجع دائمًا الجهة المعلنة قبل التقديم.
+    </p>
+  </div>
+</footer>
+
+<app-cookie-consent />

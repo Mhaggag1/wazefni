@@ -1,0 +1,124 @@
+// Schema مصمم ليكون متوافق مع Postgres مستقبلًا.
+// عند الانتقال للإنتاج: غيّر provider إلى "postgresql" وحدّث DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// مصدر إعلانات الوظائف (API / feed / scrape / demo)
+model Source {
+  id         String    @id @default(cuid())
+  key        String    @unique
+  name       String
+  type       String    @default("api") // api | feed | scrape | demo
+  enabled    Boolean   @default(true)
+  lastRunAt  DateTime?
+  lastStatus String?
+  lastError  String?
+  createdAt  DateTime  @default(now())
+  jobs       Job[]
+}
+
+model Company {
+  id       String   @id @default(cuid())
+  name     String
+  slug     String   @unique
+  logoUrl  String?
+  website  String?
+  industry String?
+  size     String?
+  createdAt DateTime @default(now())
+  jobs     Job[]
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String
+  slug  String @unique
+  icon  String?
+  order Int    @default(0)
+  jobs  Job[]
+}
+
+model Skill {
+  id   String     @id @default(cuid())
+  name String     @unique
+  slug String     @unique
+  jobs JobSkill[]
+}
+
+model JobSkill {
+  jobId   String
+  skillId String
+  job     Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill   Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+  @@index([skillId])
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  description    String // نص نظيف (بدون HTML)
+  descriptionHtml String? // HTML الأصلي إن وُجد (للعرض)
+  companyId      String
+  company        Company   @relation(fields: [companyId], references: [id])
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id])
+  city           String?
+  country        String?
+  isRemote       Boolean   @default(false)
+  employmentType String? // full-time | part-time | contract | internship | freelance
+  seniority      String? // junior | mid | senior | lead
+  salaryMin      Int?
+  salaryMax      Int?
+  currency       String?
+  salaryPeriod   String? // month | year
+
+  sourceId   String
+  source     Source @relation(fields: [sourceId], references: [id])
+  sourceUrl  String
+  externalId String?
+
+  /// بصمة التكرار: hash(title + company + city) بعد التنظيف
+  fingerprint String
+  /// نتيجة الترتيب 0..100
+  score       Float   @default(0)
+  views       Int     @default(0)
+  duplicateOf Int     @default(0) // كم مرة شوفنا نفس الوظيفة من مصادر تانية
+
+  postedAt   DateTime?
+  expiresAt  DateTime?
+  lastSeenAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  skills JobSkill[]
+
+  @@unique([sourceId, externalId])
+  @@index([fingerprint])
+  @@index([city])
+  @@index([categoryId])
+  @@index([score])
+  @@index([postedAt])
+  @@index([lastSeenAt])
+}
+
+/// محتوى أصلي — شرط أساسي لقبول AdSense وبناء ترافيك SEO
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  body        String // Markdown
+  category    String?
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+}

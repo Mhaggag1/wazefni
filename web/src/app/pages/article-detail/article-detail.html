@@ -1,0 +1,46 @@
+@if (article(); as data) {
+  <div class="container article-page">
+    <nav class="breadcrumbs" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/articles">المقالات</a>
+      <span aria-hidden="true">/</span>
+      <span class="current">{{ data.title }}</span>
+    </nav>
+
+    <article class="article-shell">
+      <header class="article-head">
+        @if (data.category) {
+          <span class="badge badge-primary">{{ data.category }}</span>
+        }
+        <h1>{{ data.title }}</h1>
+        <p class="article-excerpt">{{ data.excerpt }}</p>
+        <div class="article-meta">
+          <span>{{ published() }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ readingMinutes() }} دقائق قراءة</span>
+        </div>
+      </header>
+
+      <div class="prose" [innerHTML]="html()"></div>
+
+      <app-ad-slot placement="article" />
+
+      <div class="article-cta card">
+        <div>
+          <h2>دوّر على وظيفة تناسبك؟</h2>
+          <p>آلاف الإعلانات المجمّعة من مصادر متعددة في مكان واحد.</p>
+        </div>
+        <a class="btn btn-primary" routerLink="/jobs">تصفح الوظائف</a>
+      </div>
+    </article>
+  </div>
+} @else {
+  <div class="container section">
+    <div class="empty-state">
+      <strong>المقال غير موجود</strong>
+      <p>يمكن الرابط غلط أو المقال اتشال.</p>
+      <a class="btn btn-primary btn-sm" routerLink="/articles">كل المقالات</a>
+    </div>
+  </div>
+}

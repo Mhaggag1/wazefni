@@ -1,0 +1,184 @@
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      @if (activeCategory()) {
+        <a routerLink="/jobs">الوظائف</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ activeCategory()!.name }}</span>
+      } @else {
+        <span>الوظائف</span>
+      }
+    </nav>
+
+    <h1>{{ heading() }}</h1>
+    <p class="page-sub">{{ totalLabel() }} — محدّثة أوتوماتيك من مصادر متعددة.</p>
+  </div>
+</section>
+
+<section class="container jobs-layout">
+  <button
+    class="filters-toggle btn btn-ghost btn-sm"
+    type="button"
+    (click)="showFilters.set(!showFilters())"
+    [attr.aria-expanded]="showFilters()"
+  >
+    {{ showFilters() ? 'إخفاء الفلاتر' : 'الفلاتر' }}
+  </button>
+
+  <aside class="filters card" [class.open]="showFilters()" aria-label="فلاتر الوظائف">
+    <form class="filter-search" (submit)="onSearch($event)">
+      <label class="field-label" for="job-search">بحث</label>
+      <input
+        id="job-search"
+        class="input"
+        type="search"
+        [value]="searchDraft()"
+        (input)="onSearchInput($event)"
+        placeholder="مسمى وظيفي أو شركة"
+      />
+      <button class="btn btn-soft btn-sm btn-block" type="submit">تطبيق البحث</button>
+    </form>
+
+    <div class="field">
+      <label class="field-label" for="filter-category">المجال</label>
+      <select
+        id="filter-category"
+        class="select"
+        [value]="filters().category"
+        (change)="changeCategory($any($event.target).value)"
+      >
+        <option value="">كل المجالات</option>
+        @for (category of categories(); track category.slug) {
+          <option [value]="category.slug">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="filter-city">المدينة</label>
+      <select
+        id="filter-city"
+        class="select"
+        [value]="filters().city"
+        (change)="pick('city', $any($event.target).value)"
+      >
+        <option value="">كل المدن</option>
+        @for (city of cities(); track city.city) {
+          <option [value]="city.city">{{ city.city }} ({{ city.jobsCount }})</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="filter-type">نوع الدوام</label>
+      <select
+        id="filter-type"
+        class="select"
+        [value]="filters().type"
+        (change)="pick('type', $any($event.target).value)"
+      >
+        <option value="">كل الأنواع</option>
+        @for (option of employmentOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="filter-salary">أقل مرتب</label>
+      <select
+        id="filter-salary"
+        class="select"
+        [value]="filters().salaryMin"
+        (change)="pick('salaryMin', $any($event.target).value)"
+      >
+        <option value="">بدون حد أدنى</option>
+        @for (amount of salaryOptions; track amount) {
+          <option [value]="amount">{{ formatNumber(amount) }}+</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="filter-posted">تاريخ النشر</label>
+      <select
+        id="filter-posted"
+        class="select"
+        [value]="filters().postedWithin"
+        (change)="pick('postedWithin', $any($event.target).value)"
+      >
+        <option value="">أي وقت</option>
+        @for (option of postedOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <label class="remote-toggle">
+      <input type="checkbox" [checked]="filters().remote" (change)="toggleRemote()" />
+      <span>وظائف عن بُعد فقط</span>
+    </label>
+
+    <button class="btn btn-ghost btn-sm btn-block" type="button" (click)="reset()">
+      مسح كل الفلاتر
+    </button>
+  </aside>
+
+  <div class="jobs-main">
+    <div class="toolbar">
+      <span class="results-count">{{ totalLabel() }}</span>
+      <label class="sort-field">
+        <span class="field-label">ترتيب</span>
+        <select
+          class="select"
+          [value]="filters().sort"
+          (change)="pick('sort', $any($event.target).value)"
+        >
+          <option value="relevant">الأنسب</option>
+          <option value="latest">الأحدث</option>
+          <option value="salary">الأعلى مرتبًا</option>
+        </select>
+      </label>
+    </div>
+
+    @if (chips().length) {
+      <div class="active-chips">
+        @for (chip of chips(); track chip.key) {
+          <button class="chip" type="button" (click)="removeChip(chip)">
+            {{ chip.label }}
+            <span aria-hidden="true">×</span>
+          </button>
+        }
+        <button class="chip chip-reset" type="button" (click)="reset()">مسح الكل</button>
+      </div>
+    }
+
+    @if (list() === null) {
+      <div class="alert alert-danger">
+        تعذّر تحميل الوظائف. اتأكد إن الـ API شغال على <code>{{ apiUrl }}</code>.
+      </div>
+    } @else if (list()!.data.length === 0) {
+      <div class="empty-state">
+        <strong>مفيش وظائف مطابقة للفلاتر دي</strong>
+        <p>جرّب تشيل بعض الفلاتر أو تدوّر بمصطلح أعم.</p>
+        <button class="btn btn-soft btn-sm" type="button" (click)="reset()">مسح الفلاتر</button>
+      </div>
+    } @else {
+      <div class="grid-jobs">
+        @for (job of list()!.data; track job.id) {
+          <app-job-card [job]="job" />
+        }
+      </div>
+
+      <app-pagination
+        [page]="page()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+
+      <app-ad-slot placement="jobs" />
+    }
+  </div>
+</section>

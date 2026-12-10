@@ -1,0 +1,91 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, REQUEST, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  Article,
+  ArticleSummary,
+  Category,
+  CityCount,
+  JobCard,
+  JobDetail,
+  JobListResponse,
+  SkillCount,
+  Stats,
+} from './models';
+
+type QueryValue = string | number | boolean | null | undefined;
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private readonly http = inject(HttpClient);
+  private readonly request = inject(REQUEST, { optional: true });
+  private readonly base = this.resolveBase();
+
+  /**
+   * في المتصفح بنستخدم environment.apiUrl زي ما هو (نسبي في الإنتاج → نفس الدومين).
+   * في الـ SSR مفيش origin، فبنحوّل المسار النسبي لعنوان مطلق باستخدام REQUEST.
+   */
+  private resolveBase(): string {
+    const base = environment.apiUrl;
+    if (!base.startsWith('/') || !this.request) return base.replace(/\/$/, '');
+    const origin = new URL(this.request.url).origin;
+    return new URL(base, origin).toString().replace(/\/$/, '');
+  }
+
+  getJobs(params: Record<string, QueryValue> = {}): Observable<JobListResponse> {
+    let httpParams = new HttpParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value === null || value === undefined || value === '') continue;
+      httpParams = httpParams.set(key, String(value));
+    }
+    return this.http.get<JobListResponse>(`${this.base}/jobs`, { params: httpParams });
+  }
+
+  getJob(slug: string): Observable<JobDetail> {
+    return this.http
+      .get<{ data: JobDetail }>(`${this.base}/jobs/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => response.data));
+  }
+
+  getCategories(): Observable<Category[]> {
+    return this.http
+      .get<{ data: Category[] }>(`${this.base}/categories`)
+      .pipe(map((response) => response.data));
+  }
+
+  getCities(): Observable<CityCount[]> {
+    return this.http
+      .get<{ data: CityCount[] }>(`${this.base}/cities`)
+      .pipe(map((response) => response.data));
+  }
+
+  getSkills(): Observable<SkillCount[]> {
+    return this.http
+      .get<{ data: SkillCount[] }>(`${this.base}/skills`)
+      .pipe(map((response) => response.data));
+  }
+
+  getStats(): Observable<Stats> {
+    return this.http.get<{ data: Stats }>(`${this.base}/stats`).pipe(map((response) => response.data));
+  }
+
+  getArticles(): Observable<ArticleSummary[]> {
+    return this.http
+      .get<{ data: ArticleSummary[] }>(`${this.base}/articles`)
+      .pipe(map((response) => response.data));
+  }
+
+  getArticle(slug: string): Observable<Article> {
+    return this.http
+      .get<{ data: Article }>(`${this.base}/articles/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => response.data));
+  }
+
+  /** يستخدمه الـ resolver بتاع صفحة الوظائف لعرض "وظائف مشابهة" لو حصل خطأ */
+  emptyList(): JobListResponse {
+    return { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1, hasNext: false } };
+  }
+}
+
+export type { JobCard };

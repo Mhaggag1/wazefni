@@ -1,0 +1,182 @@
+@if (job(); as data) {
+  <div class="container job-page">
+    <nav class="breadcrumbs" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/jobs">الوظائف</a>
+      <span aria-hidden="true">/</span>
+      <span class="current">{{ data.title }}</span>
+    </nav>
+
+    <div class="job-grid">
+      <article class="job-main">
+        <header class="card job-hero">
+          <div class="job-hero-top">
+            <div class="job-hero-text">
+              <h1>{{ data.title }}</h1>
+              <p class="company-line">
+                <a [routerLink]="['/jobs']" [queryParams]="{ q: data.company.name }">
+                  {{ data.company.name }}
+                </a>
+                @if (data.company.industry) {
+                  <span class="dot">·</span>
+                  <span>{{ data.company.industry }}</span>
+                }
+              </p>
+            </div>
+            <span class="job-logo-lg" aria-hidden="true">{{ initial() }}</span>
+          </div>
+
+          <div class="badges">
+            @if (data.isRemote) {
+              <span class="badge badge-accent">عن بُعد</span>
+            }
+            @if (employment()) {
+              <span class="badge badge-primary">{{ employment() }}</span>
+            }
+            @if (seniority()) {
+              <span class="badge">{{ seniority() }}</span>
+            }
+            @if (data.category; as category) {
+              <a class="badge badge-outline" [routerLink]="['/category', category.slug]">
+                {{ category.icon }} {{ category.name }}
+              </a>
+            }
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>المرتب</dt>
+              <dd [class.muted]="!salary()">{{ salary() ?? 'غير معلن' }}</dd>
+            </div>
+            <div>
+              <dt>الموقع</dt>
+              <dd>{{ location() }}</dd>
+            </div>
+            <div>
+              <dt>تاريخ النشر</dt>
+              <dd>{{ absoluteDate(data.postedAt) }}</dd>
+            </div>
+            <div>
+              <dt>المصدر</dt>
+              <dd>{{ data.source.name }}</dd>
+            </div>
+          </dl>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              [href]="data.sourceUrl"
+              target="_blank"
+              rel="noopener nofollow"
+            >
+              قدّم على الوظيفة
+            </a>
+            <span class="hero-note">التقديم يتم على موقع المصدر الأصلي.</span>
+          </div>
+        </header>
+
+        <section class="card content-card">
+          <h2>وصف الوظيفة</h2>
+          @if (paragraphs().length) {
+            @for (paragraph of paragraphs(); track $index) {
+              <p class="job-paragraph">{{ paragraph }}</p>
+            }
+          } @else {
+            <p class="text-muted">الوصف غير متاح حاليًا — استخدم رابط التقديم لمراجعة التفاصيل.</p>
+          }
+        </section>
+
+        @if (data.skills.length) {
+          <section class="card content-card">
+            <h2>المهارات المطلوبة</h2>
+            <div class="skills">
+              @for (skill of data.skills; track skill.id) {
+                <a class="chip" [routerLink]="['/jobs']" [queryParams]="{ skill: skill.slug }">
+                  {{ skill.name }}
+                </a>
+              }
+            </div>
+          </section>
+        }
+
+        <p class="source-note">
+          هذا الإعلان مجمّع من <strong>{{ data.source.name }}</strong> وبيتم تحديثه دوريًا. راجع
+          الجهة المعلنة قبل التقديم، ولو الإعلان اتقفل عند المصدر الأصلي بلّغنا.
+        </p>
+      </article>
+
+      <aside class="job-aside">
+        <div class="card apply-card">
+          <h2>مهتم بالوظيفة؟</h2>
+          <p>خطوة واحدة وتكون على صفحة التقديم الأصلية.</p>
+          <a
+            class="btn btn-primary btn-block"
+            [href]="data.sourceUrl"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            قدّم الآن
+          </a>
+          <ul class="apply-facts">
+            <li><span>نُشرت</span><strong>{{ posted() }}</strong></li>
+            <li><span>المشاهدات</span><strong>{{ formatNumber(data.views) }}</strong></li>
+            <li><span>وظائف الشركة</span><strong>{{ formatNumber(data.companyOpenJobs + 1) }}</strong></li>
+          </ul>
+        </div>
+
+        <div class="card company-card">
+          <div class="company-head">
+            <span class="job-logo-lg small" aria-hidden="true">{{ initial() }}</span>
+            <div>
+              <strong>{{ data.company.name }}</strong>
+              <span class="text-muted">{{ data.company.industry ?? 'شركة' }}</span>
+            </div>
+          </div>
+          <a
+            class="btn btn-ghost btn-sm btn-block"
+            [routerLink]="['/jobs']"
+            [queryParams]="{ q: data.company.name }"
+          >
+            شوف كل وظائف الشركة
+          </a>
+        </div>
+
+        <div class="card tips-card">
+          <h2>قبل ما تقدّم</h2>
+          <ul>
+            <li>اقرأ الوصف كامل وطابق متطلباته مع خبرتك.</li>
+            <li>جهّز سيرة ذاتية مخصصة للوظيفة دي.</li>
+            <li>متقدّمش على أكتر من وظيفة بنفس الشركة في نفس الوقت.</li>
+          </ul>
+        </div>
+
+        <app-ad-slot placement="jobDetail" />
+      </aside>
+    </div>
+
+    @if (data.similar.length) {
+      <section class="similar">
+        <div class="section-head">
+          <div>
+            <h2>وظائف مشابهة</h2>
+            <p>إعلانات قريبة من تخصصك أو في نفس المدينة.</p>
+          </div>
+        </div>
+        <div class="grid-jobs">
+          @for (similar of data.similar; track similar.id) {
+            <app-job-card [job]="similar" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="container section">
+    <div class="empty-state">
+      <strong>الوظيفة غير موجودة أو اتشالت</strong>
+      <p>يمكن الإعلان انتهى أو الرابط غلط. جرّب تشوف الوظائف المتاحة.</p>
+      <a class="btn btn-primary btn-sm" routerLink="/jobs">تصفح الوظائف</a>
+    </div>
+  </div>
+}

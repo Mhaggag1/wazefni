@@ -1,0 +1,36 @@
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ content().title }}</span>
+    </nav>
+    <h1>{{ content().heading }}</h1>
+    <p class="intro">{{ content().intro }}</p>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="prose card static-body">
+    @for (block of content().blocks; track $index) {
+      @switch (block.type) {
+        @case ('h2') {
+          <h2>{{ block.text }}</h2>
+        }
+        @case ('p') {
+          <p>{{ block.text }}</p>
+        }
+        @case ('ul') {
+          <ul>
+            @for (item of block.items ?? []; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+        @case ('note') {
+          <div class="alert">{{ block.text }}</div>
+        }
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,77 @@
+import { inject } from '@angular/core';
+import { ResolveFn } from '@angular/router';
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { ApiService } from './api.service';
+import { Article, HomeData, JobDetail, JobListResponse } from './models';
+
+/**
+ * Resolvers: البيانات بتتحمّل قبل عرض الصفحة.
+ * مهم جدًا للـ SSR — الصفحة بتتبعت لجوجل وفيها المحتوى مش "loading".
+ */
+export const jobsResolver: ResolveFn<JobListResponse | null> = (route) => {
+  const api = inject(ApiService);
+  const categoryFromPath = route.paramMap.get('slug');
+  const query = route.queryParamMap;
+
+  const params: Record<string, string | number> = {};
+  const passthrough = ['q', 'city', 'type', 'skill', 'sort', 'page', 'salaryMin', 'postedWithin'];
+  for (const key of passthrough) {
+    const value = query.get(key);
+    if (value) params[key] = value;
+  }
+
+  const category = categoryFromPath ?? query.get('category');
+  if (category) params['category'] = category;
+  if (query.get('remote') === 'true') params['remote'] = 'true';
+
+  return api.getJobs(params).pipe(catchError(() => of(null)));
+};
+
+export const jobResolver: ResolveFn<JobDetail | null> = (route) => {
+  const api = inject(ApiService);
+  const slug = route.paramMap.get('slug');
+  if (!slug) return of(null);
+  return api.getJob(slug).pipe(catchError(() => of(null)));
+};
+
+export const articlesResolver: ResolveFn<HomeData['articles'] | null> = () => {
+  const api = inject(ApiService);
+  return api.getArticles().pipe(catchError(() => of(null)));
+};
+
+export const articleResolver: ResolveFn<Article | null> = (route) => {
+  const api = inject(ApiService);
+  const slug = route.paramMap.get('slug');
+  if (!slug) return of(null);
+  return api.getArticle(slug).pipe(catchError(() => of(null)));
+};
+
+export const homeResolver: ResolveFn<HomeData | null> = () => {
+  const api = inject(ApiService);
+  const emptyList = api.emptyList();
+
+  return forkJoin({
+    stats: api.getStats().pipe(catchError(() => of(null))),
+    latest: api.getJobs({ sort: 'latest', limit: 6 }).pipe(catchError(() => of(emptyList))),
+    categories: api.getCategories().pipe(catchError(() => of([]))),
+    articles: api.getArticles().pipe(catchError(() => of([]))),
+  }).pipe(
+    map(({ stats, latest, categories, articles }) => ({
+      stats:
+        stats ??
+        ({
+          jobs: latest.meta.total,
+          companies: 0,
+          remote: 0,
+          withSalary: 0,
+          newToday: 0,
+          categories: categories.length,
+          sources: [],
+        } satisfies HomeData['stats']),
+      latest,
+      categories,
+      articles,
+    })),
+    catchError(() => of(null)),
+  );
+};

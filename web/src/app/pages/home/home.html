@@ -1,0 +1,164 @@
+@if (home(); as data) {
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">تجميع ذكي للوظائف</span>
+        <h1>
+          وظيفتك الجاية.
+          <span>في مكان واحد.</span>
+        </h1>
+        <p class="hero-sub">
+          بنجمع إعلانات الوظائف من مصادر متعددة، ننضّفها ونرتّبها عشان تلاقي المناسب أسرع — من غير ما
+          تتنقل بين عشر مواقع.
+        </p>
+
+        <app-search-bar (searched)="search($event)" />
+
+        <div class="popular">
+          <span>الأكثر بحثًا:</span>
+          <a routerLink="/jobs" [queryParams]="{ q: 'Angular' }">Angular</a>
+          <a routerLink="/jobs" [queryParams]="{ q: 'تسويق' }">تسويق</a>
+          <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">عن بُعد</a>
+          <a routerLink="/jobs" [queryParams]="{ q: 'محاسب' }">محاسبة</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="أرقام سريعة">
+        <div class="stat">
+          <strong>{{ formatNumber(data.stats.jobs) }}</strong>
+          <span>وظيفة متاحة</span>
+        </div>
+        <div class="stat">
+          <strong>{{ formatNumber(data.stats.companies) }}</strong>
+          <span>شركة</span>
+        </div>
+        <div class="stat">
+          <strong>{{ formatNumber(data.stats.newToday) }}</strong>
+          <span>وظيفة جديدة اليوم</span>
+        </div>
+        <div class="stat accent">
+          <strong>{{ formatNumber(data.stats.remote) }}</strong>
+          <span>وظيفة عن بُعد</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container" id="categories">
+    <div class="section-head">
+      <div>
+        <h2>ابحث حسب المجال</h2>
+        <p>اختار تخصصك ووصل للوظائف المناسبة على طول.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" routerLink="/jobs">كل الوظائف</a>
+    </div>
+
+    <div class="categories">
+      @for (category of data.categories; track category.slug) {
+        <a class="category" [routerLink]="['/category', category.slug]">
+          <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+          <span class="category-body">
+            <strong>{{ category.name }}</strong>
+            <small>{{ formatNumber(category.jobsCount) }} وظيفة</small>
+          </span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="section-head">
+      <div>
+        <h2>أحدث الوظائف</h2>
+        <p>إعلانات لسه نازلة من مصادر مختلفة.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" routerLink="/jobs" [queryParams]="{ sort: 'latest' }">
+        شوف الكل
+      </a>
+    </div>
+
+    @if (data.latest.data.length) {
+      <div class="grid-jobs">
+        @for (job of data.latest.data; track job.id) {
+          <app-job-card [job]="job" />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>مفيش وظائف معروضة حاليًا</strong>
+        <p>الوظائف بتتحدّث أوتوماتيك كل كام ساعة — ارجع قريب.</p>
+      </div>
+    }
+  </section>
+
+  <section class="section how">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>إزاي وظّفني بيشتغل؟</h2>
+          <p>ثلاث خطوات بينك وبين الوظيفة المناسبة.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>بنجمع</h3>
+          <p>بنسحب الإعلانات من مصادر موثوقة بشكل دوري — مش محتاج تفتح كل موقع لوحده.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>بننضّف ونرتّب</h3>
+          <p>بنشيل التكرار، نوحّد البيانات، ونحسب أولوية لكل وظيفة حسب الحداثة ووضوح المرتب.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>بتقدّم بأمان</h3>
+          <p>رابط التقديم بيوديك للمصدر الأصلي دايمًا، مع كل التفاصيل والمهارات المطلوبة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (data.articles.length) {
+    <section class="section container">
+      <div class="section-head">
+        <div>
+          <h2>دلائل ومقالات</h2>
+          <p>محتوى عملي عن الرواتب والسيرة الذاتية والانترفيو.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" routerLink="/articles">كل المقالات</a>
+      </div>
+
+      <div class="articles-grid">
+        @for (article of data.articles.slice(0, 3); track article.id) {
+          <a class="article-card card" [routerLink]="['/articles', article.slug]">
+            @if (article.category) {
+              <span class="badge badge-primary">{{ article.category }}</span>
+            }
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.excerpt }}</p>
+            <span class="read-more">اقرأ المقال ←</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="container">
+    <div class="cta-band">
+      <div>
+        <h2>عندك وظيفة وعايز تنشرها؟</h2>
+        <p>ابعتلنا تفاصيل الوظيفة وهنراجعها وننشرها على الموقع.</p>
+      </div>
+      <a class="btn btn-primary" routerLink="/contact">تواصل معنا</a>
+    </div>
+  </section>
+} @else {
+  <section class="container section">
+    <div class="alert alert-danger">
+      تعذّر تحميل بيانات الصفحة. اتأكد إن الـ API شغال على
+      <code>{{ apiUrl }}</code> وبعدين حدّث الصفحة.
+    </div>
+  </section>
+}

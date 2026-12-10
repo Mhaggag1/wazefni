@@ -1,0 +1,143 @@
+export interface CompanyRef {
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+}
+
+export interface Company extends CompanyRef {
+  id: string;
+  website: string | null;
+  industry: string | null;
+  size: string | null;
+}
+
+export interface CategoryRef {
+  name: string;
+  slug: string;
+  icon: string | null;
+}
+
+export interface Category extends CategoryRef {
+  id: string;
+  order: number;
+  jobsCount: number;
+}
+
+export interface SourceRef {
+  key: string;
+  name: string;
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface JobCard {
+  id: string;
+  slug: string;
+  title: string;
+  city: string | null;
+  country: string | null;
+  isRemote: boolean;
+  employmentType: string | null;
+  seniority: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  currency: string | null;
+  salaryPeriod: string | null;
+  postedAt: string | null;
+  score: number;
+  company: CompanyRef;
+  category: CategoryRef | null;
+  source: SourceRef;
+  skillsCount: number;
+}
+
+export interface JobDetail {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  descriptionHtml: string | null;
+  company: Company;
+  category: CategoryRef | null;
+  skills: Skill[];
+  city: string | null;
+  country: string | null;
+  isRemote: boolean;
+  employmentType: string | null;
+  seniority: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  currency: string | null;
+  salaryPeriod: string | null;
+  source: SourceRef;
+  sourceUrl: string;
+  postedAt: string | null;
+  lastSeenAt: string;
+  views: number;
+  duplicateOf: number;
+  companyOpenJobs: number;
+  similar: JobCard[];
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface JobListResponse {
+  data: JobCard[];
+  meta: PageMeta;
+}
+
+export interface CityCount {
+  city: string;
+  jobsCount: number;
+}
+
+export interface SkillCount extends Skill {
+  jobsCount: number;
+}
+
+export interface SourceStatus {
+  key: string;
+  name: string;
+  lastRunAt: string | null;
+  lastStatus: string | null;
+}
+
+export interface Stats {
+  jobs: number;
+  companies: number;
+  remote: number;
+  withSalary: number;
+  newToday: number;
+  categories: number;
+  sources: SourceStatus[];
+}
+
+export interface ArticleSummary {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string | null;
+  publishedAt: string;
+}
+
+export interface Article extends ArticleSummary {
+  body: string;
+}
+
+export interface HomeData {
+  stats: Stats;
+  latest: JobListResponse;
+  categories: Category[];
+  articles: ArticleSummary[];
+}

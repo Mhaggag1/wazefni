@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.angular/
+out-tsc/
+
+# env & secrets
+.env
+.env.local
+*.local
+
+# database
+*.db
+*.db-journal
+prisma/*.db
+
+# logs
+npm-debug.log*
+*.log
+
+# editors / os
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
