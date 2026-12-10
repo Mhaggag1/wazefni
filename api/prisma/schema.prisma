@@ -122,3 +122,41 @@ model Article {
   publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
 }
+
+/// تنبيه وظائف بالإيميل — زائر بيسجّل اهتمامه بنوع وظيفة
+model JobAlert {
+  id             String   @id @default(cuid())
+  email          String
+  q              String?
+  city           String?
+  category       String?
+  employmentType String?
+  remote         Boolean  @default(false)
+  confirmed      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+/// طلب نشر وظيفة من شركة — بيتجمّع للمراجعة اليدوية
+model JobSubmission {
+  id             String   @id @default(cuid())
+  companyName    String
+  contactName    String
+  email          String
+  phone          String?
+  title          String
+  city           String?
+  country        String?
+  employmentType String?
+  remote         Boolean  @default(false)
+  salaryMin      Int?
+  salaryMax      Int?
+  description    String
+  url            String?
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+
+  @@index([status, createdAt])
+}

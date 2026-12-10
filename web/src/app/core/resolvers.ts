@@ -2,7 +2,8 @@ import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { ApiService } from './api.service';
-import { Article, HomeData, JobDetail, JobListResponse } from './models';
+import { Article, CityCount, CityPage, CompanyPage, CompanySummary, HomeData, JobDetail, JobListResponse } from './models';
+import { NICHE_PAGES, NicheDef } from './niches';
 
 /**
  * Resolvers: البيانات بتتحمّل قبل عرض الصفحة.
@@ -73,5 +74,46 @@ export const homeResolver: ResolveFn<HomeData | null> = () => {
       articles,
     })),
     catchError(() => of(null)),
+  );
+};
+
+export const citiesResolver: ResolveFn<CityCount[]> = () => {
+  const api = inject(ApiService);
+  return api.getCities().pipe(catchError(() => of([])));
+};
+
+export const cityResolver: ResolveFn<CityPage | null> = (route) => {
+  const api = inject(ApiService);
+  const slug = route.paramMap.get('slug');
+  if (!slug) return of(null);
+  return api.getCity(slug).pipe(catchError(() => of(null)));
+};
+
+export const companiesResolver: ResolveFn<CompanySummary[]> = () => {
+  const api = inject(ApiService);
+  return api.getCompanies().pipe(catchError(() => of([])));
+};
+
+export const companyResolver: ResolveFn<CompanyPage | null> = (route) => {
+  const api = inject(ApiService);
+  const slug = route.paramMap.get('slug');
+  if (!slug) return of(null);
+  return api.getCompany(slug).pipe(catchError(() => of(null)));
+};
+
+export interface NicheRouteData {
+  page: NicheDef;
+  allNiches: NicheDef[];
+  list: JobListResponse | null;
+}
+
+export const nicheResolver: ResolveFn<NicheRouteData> = (route) => {
+  const api = inject(ApiService);
+  const slug = route.paramMap.get('slug');
+  const page = NICHE_PAGES.find((item) => item.slug === slug) ?? NICHE_PAGES[0];
+
+  return api.getJobs(page.query).pipe(
+    map((list) => ({ page, allNiches: NICHE_PAGES, list })),
+    catchError(() => of({ page, allNiches: NICHE_PAGES, list: null })),
   );
 };

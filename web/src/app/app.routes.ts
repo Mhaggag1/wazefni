@@ -1,5 +1,16 @@
 import { Routes } from '@angular/router';
-import { articleResolver, articlesResolver, homeResolver, jobResolver, jobsResolver } from './core/resolvers';
+import {
+  articleResolver,
+  articlesResolver,
+  citiesResolver,
+  cityResolver,
+  companiesResolver,
+  companyResolver,
+  homeResolver,
+  jobResolver,
+  jobsResolver,
+  nicheResolver,
+} from './core/resolvers';
 
 export const routes: Routes = [
   {
@@ -8,6 +19,58 @@ export const routes: Routes = [
     title: 'وظّفني — وظائف في مكان واحد',
     resolve: { home: homeResolver },
     loadComponent: () => import('./pages/home/home').then((m) => m.HomePage),
+  },
+  {
+    path: 'cities',
+    title: 'وظائف حسب المدينة',
+    resolve: { cities: citiesResolver },
+    loadComponent: () => import('./pages/cities/cities').then((m) => m.CitiesPage),
+  },
+  {
+    path: 'city/:slug',
+    title: 'وظائف مدينة',
+    resolve: { city: cityResolver },
+    loadComponent: () => import('./pages/city-landing/city-landing').then((m) => m.CityLandingPage),
+  },
+  {
+    path: 'niche/:slug',
+    title: 'وظائف',
+    resolve: { data: nicheResolver },
+    loadComponent: () => import('./pages/niche/niche').then((m) => m.NichePage),
+  },
+  {
+    path: 'companies',
+    title: 'وظائف حسب الشركة',
+    resolve: { companies: companiesResolver },
+    loadComponent: () => import('./pages/companies/companies').then((m) => m.CompaniesPage),
+  },
+  {
+    path: 'company/:slug',
+    title: 'وظائف شركة',
+    resolve: { company: companyResolver },
+    loadComponent: () =>
+      import('./pages/company-detail/company-detail').then((m) => m.CompanyDetailPage),
+  },
+  {
+    path: 'alerts',
+    title: 'تنبيهات الوظائف',
+    loadComponent: () => import('./pages/alerts/alerts').then((m) => m.AlertsPage),
+  },
+  {
+    path: 'post-a-job',
+    title: 'انشر وظيفة',
+    loadComponent: () => import('./pages/post-job/post-job').then((m) => m.PostJobPage),
+  },
+  {
+    path: 'saved',
+    title: 'وظائف محفوظة',
+    loadComponent: () => import('./pages/saved/saved').then((m) => m.SavedPage),
+  },
+  {
+    path: 'how-we-collect',
+    title: 'إزاي بنجمع الوظائف',
+    data: { page: 'how-we-collect' },
+    loadComponent: () => import('./pages/static/static-page').then((m) => m.StaticPage),
   },
   {
     path: 'jobs',

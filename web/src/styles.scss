@@ -1,30 +1,62 @@
 /* ============================================================
-   وظّفني — Design tokens + أنماط عامة
-   الاتجاه RTL، الخط Cairo، وألوان مستوحاة من الأخضر الداكن.
+   وظّفني — نظام التصميم: اتجاه «مَسار»
+   أسود وأصفر، زوايا قائمة، حدود واضحة، وخطوط لافتات.
+   كل لون ومقاس في الملف ده بس — مفيش قيمة ثابتة برّاه.
    ============================================================ */
 
 :root {
-  --bg: #f6f7f4;
+  /* سطح وأحبار */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-soft: #eef3f0;
-  --ink: #101613;
-  --ink-2: #33423b;
-  --muted: #64746c;
-  --border: #e1e8e3;
-  --primary: #0f7a5f;
-  --primary-strong: #0a5c47;
-  --primary-soft: #e4f3ed;
-  --accent: #e79a2b;
-  --accent-soft: #fdf3e1;
-  --danger: #b42318;
+  --surface-2: #f4f4f0;
+  --ink: #111111;
+  --ink-2: #333330;
+  --muted: #6b6b64;
+  --faint: #8c8c85;
+  --line: #deded6;
+  --line-strong: #9c9c93;
 
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow-sm: 0 1px 2px rgba(16, 22, 19, 0.05);
-  --shadow-md: 0 18px 40px -22px rgba(16, 22, 19, 0.35);
-  --container: 1160px;
+  /* هوية */
+  --brand: #111111;
+  --brand-ink: #000000;
+  --brand-soft: #f4f4f0;
+  --accent: #ffc83d;
+  --accent-hover: #ffd35e;
+  --accent-ink: #111111;
+  --accent-soft: #fff3cf;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --danger-line: #f0c6c1;
 
-  --font: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  /* أسطح داكنة: الهيدر والفوتر */
+  --dark: #111111;
+  --dark-2: #1c1c1a;
+  --dark-ink: #ffffff;
+  --dark-muted: #a8a8a0;
+  --dark-faint: #8c8c85;
+  --dark-line: #2e2e2a;
+
+  /* قياسات: زوايا قائمة وظل صريح بدل الظل الناعم */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --container: 1140px;
+  --shadow-pop: 6px 6px 0 rgba(17, 17, 17, 0.92);
+  --focus-ring: 0 0 0 3px rgba(255, 200, 61, 0.55);
+
+  /* خطوط: Space Grotesk للاتيني، Plex للعربي، Alexandria للعناوين */
+  --font: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Alexandria', 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+
+  /* سلّم المسافات */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
 }
 
 *,
@@ -34,8 +66,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -43,7 +75,9 @@ body {
   font-family: var(--font);
   background: var(--bg);
   color: var(--ink);
+  font-size: 15px;
   line-height: 1.7;
+  font-feature-settings: 'tnum' 0;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -52,15 +86,23 @@ h1,
 h2,
 h3,
 h4 {
-  margin: 0 0 0.5rem;
-  line-height: 1.35;
+  margin: 0 0 var(--s2);
+  line-height: 1.32;
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-weight: 900;
+  letter-spacing: -0.015em;
 }
 
 p {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--s3);
 }
 
 a {
@@ -68,7 +110,8 @@ a {
   text-decoration: none;
 }
 
-img {
+img,
+svg {
   max-width: 100%;
   display: block;
 }
@@ -78,21 +121,73 @@ button {
 }
 
 ::selection {
-  background: var(--primary-soft);
-  color: var(--primary-strong);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
+/* ---------- Layout ---------- */
 .container {
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 28px);
+  padding-inline: clamp(18px, 4vw, 32px);
+}
+
+.section {
+  padding-block: clamp(32px, 5vw, 56px);
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  flex-wrap: wrap;
+  margin-bottom: var(--s5);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head h2 {
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  margin: 0;
+}
+
+.section-head p {
+  margin: var(--s1) 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.section-head .head-action {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brand);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+}
+
+.section-head .head-action:hover {
+  border-bottom-color: currentColor;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: var(--s3);
 }
 
 .visually-hidden {
@@ -113,325 +208,361 @@ button {
   top: -100px;
   z-index: 100;
   padding: 0.6rem 1rem;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 0 0 12px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
-  transition: top 0.2s ease;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
 }
 
 .skip-link:focus {
   top: 0;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- أزرار ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: var(--s2);
   border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 0.72rem 1.35rem;
-  font-size: 0.95rem;
-  font-weight: 700;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   text-align: center;
   transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.btn:active {
-  transform: translateY(1px);
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-sm {
-  padding: 0.5rem 1rem;
-  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8125rem;
 }
 
 .btn-primary {
-  background: var(--primary);
-  color: #fff;
+  background: var(--brand);
+  color: var(--dark-ink);
+  font-weight: 700;
 }
 
 .btn-primary:hover {
-  background: var(--primary-strong);
+  background: var(--brand-ink);
+}
+
+/* الزر الأصفر: إجراء واحد بارز في الشاشة، زي لافتة */
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .btn-ghost {
-  background: var(--surface);
-  border-color: var(--border);
+  background: transparent;
+  border-color: var(--line-strong);
   color: var(--ink-2);
 }
 
 .btn-ghost:hover {
-  border-color: var(--primary);
-  color: var(--primary-strong);
+  border-color: var(--ink-2);
+  color: var(--ink);
 }
 
 .btn-soft {
-  background: var(--primary-soft);
-  color: var(--primary-strong);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
 }
 
 .btn-soft:hover {
-  background: #d5ece3;
+  background: var(--surface-2);
 }
 
 .btn-block {
   width: 100%;
 }
 
-/* ---------- Forms ---------- */
+.btn-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.btn-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- حقول ---------- */
 .field {
   display: grid;
-  gap: 0.35rem;
+  gap: 6px;
   min-width: 0;
 }
 
 .field > label,
 .field-label {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--muted);
+  letter-spacing: 0.01em;
 }
 
 .input,
 .select {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  padding: 0.68rem 0.9rem;
+  padding: 0.55rem 0.7rem;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   color: var(--ink);
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .input::placeholder {
-  color: #94a39b;
+  color: var(--faint);
 }
 
 .input:focus,
 .select:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 122, 95, 0.14);
+  border-color: var(--ink);
+  box-shadow: var(--focus-ring);
 }
 
 .select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position:
-    calc(0% + 16px) calc(50% + 1px),
-    calc(0% + 21px) calc(50% + 1px);
-  background-size: 5px 5px, 5px 5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23111111' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  padding-inline-start: 2.1rem;
+  background-position: left 0.65rem center;
+  padding-inline-start: 1.9rem;
 }
 
-/* ---------- Badges & chips ---------- */
+/* ---------- شارات وشرائح ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0.22rem 0.65rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  line-height: 1.5;
-  background: var(--surface-soft);
-  color: var(--ink-2);
+  gap: 4px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.6;
+  background: var(--surface-2);
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .badge-primary {
-  background: var(--primary-soft);
-  color: var(--primary-strong);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
 }
 
 .badge-accent {
-  background: var(--accent-soft);
-  color: #8a5a12;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
 .badge-outline {
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   color: var(--muted);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--ink-2);
   transition:
-    border-color 0.18s ease,
-    color 0.18s ease;
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip:hover {
-  border-color: var(--primary);
-  color: var(--primary-strong);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 
-/* ---------- Cards & sections ---------- */
+/* ---------- أسطح ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel-pad {
+  padding: var(--s5);
+}
+
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
 }
 
-.section {
-  padding-block: clamp(30px, 5vw, 52px);
-}
-
-.section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-}
-
-.section-head h2 {
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-  margin: 0;
-}
-
-.section-head p {
-  margin: 0.3rem 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.eyebrow {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--primary-strong);
-  background: var(--primary-soft);
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  margin-bottom: 0.9rem;
-}
-
+/* ---------- نص ---------- */
 .text-muted {
   color: var(--muted);
 }
 
-.grid-jobs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 1rem;
+.text-small {
+  font-size: 0.8125rem;
 }
 
-/* ---------- Article prose ---------- */
+/* ---------- قائمة وظائف على شكل صفوف ---------- */
+.job-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.job-list > app-job-card + app-job-card .job-row {
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- محتوى المقالات ---------- */
 .prose {
-  font-size: 1.03rem;
+  font-size: 1rem;
   color: var(--ink-2);
   line-height: 1.95;
+  max-width: 68ch;
 }
 
 .prose h2 {
-  margin-top: 2.2rem;
-  font-size: 1.35rem;
+  margin-top: var(--s7);
+  font-size: 1.2rem;
 }
 
 .prose h3 {
-  margin-top: 1.6rem;
-  font-size: 1.1rem;
+  margin-top: var(--s6);
+  font-size: 1.02rem;
 }
 
 .prose ul,
 .prose ol {
-  padding-inline-start: 1.4rem;
-  margin: 0 0 1rem;
+  padding-inline-start: 1.3rem;
+  margin: 0 0 var(--s4);
 }
 
 .prose li {
-  margin-bottom: 0.4rem;
+  margin-bottom: 6px;
+}
+
+.prose li::marker {
+  color: var(--faint);
 }
 
 .prose strong {
   color: var(--ink);
+  font-weight: 600;
 }
 
 .prose a {
-  color: var(--primary-strong);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
 }
 
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.2rem 0;
-  font-size: 0.93rem;
+  margin: var(--s5) 0;
+  font-size: 0.875rem;
   background: var(--surface);
 }
 
 .prose th,
 .prose td {
-  border: 1px solid var(--border);
-  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.7rem;
   text-align: start;
 }
 
 .prose th {
-  background: var(--surface-soft);
-  font-weight: 700;
+  background: var(--surface-2);
+  font-weight: 600;
 }
 
 .prose blockquote {
-  margin: 1.2rem 0;
-  padding: 0.75rem 1rem;
-  border-inline-start: 3px solid var(--primary);
-  background: var(--surface-soft);
-  border-radius: 0 10px 10px 0;
+  margin: var(--s5) 0;
+  padding: 0.5rem 0 0.5rem var(--s4);
+  border-inline-start: 2px solid var(--brand);
+  color: var(--ink-2);
 }
 
 .prose code {
-  background: var(--surface-soft);
-  padding: 0.12rem 0.35rem;
-  border-radius: 6px;
+  background: var(--surface-2);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
   font-size: 0.9em;
 }
 
 .prose hr {
   border: 0;
-  border-top: 1px solid var(--border);
-  margin: 2rem 0;
+  border-top: 1px solid var(--line);
+  margin: var(--s6) 0;
 }
 
-/* ---------- Ads (AdSense) ---------- */
+/* ---------- محتوى المستخدم: اتجاه تلقائي ----------
+   أي نص جاي من مصدر خارجي ممكن يكون عربي أو إنجليزي.
+   dir="auto" بيحدد الاتجاه، وplaintext بيمنع اختلاط الأسطر. */
+.user-text {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.prose p,
+.prose li {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* ---------- إعلانات ---------- */
 .ad-label {
   display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 0.35rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 6px;
 }
 
 .adsbygoogle {
@@ -439,36 +570,96 @@ button {
   width: 100%;
 }
 
-/* ---------- Misc ---------- */
+/* ---------- حالات ---------- */
 .empty-state {
   text-align: center;
-  padding: 3rem 1.5rem;
-  border: 1px dashed var(--border);
+  padding: var(--s7) var(--s5);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--muted);
+  font-size: 0.9375rem;
 }
 
 .empty-state strong {
   display: block;
   color: var(--ink);
-  font-size: 1.1rem;
-  margin-bottom: 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  margin: 0 0 var(--s4);
 }
 
 .alert {
-  padding: 0.9rem 1.1rem;
+  padding: 0.75rem 0.9rem;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
-  color: #7a4d0d;
-  border: 1px solid #f3d9a8;
-  font-size: 0.92rem;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  font-size: 0.875rem;
+}
+
+.alert-success {
+  background: var(--brand-soft);
+  border-color: var(--line-strong);
+  border-inline-start-color: var(--ink);
+  color: var(--ink);
 }
 
 .alert-danger {
-  background: #fdecea;
-  border-color: #f6c6c2;
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  border-inline-start-color: var(--danger);
   color: var(--danger);
+}
+
+/* ---------- مسار التنقل ---------- */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--faint);
+  padding-block: var(--s4) 0;
+}
+
+.breadcrumbs a {
+  color: var(--muted);
+}
+
+.breadcrumbs a:hover {
+  color: var(--brand);
+}
+
+.breadcrumbs .current {
+  color: var(--muted);
+  max-width: 46ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- رأس صفحة داخلي ---------- */
+.page-head {
+  padding-block: var(--s5) var(--s5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.page-head h1 {
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  margin: var(--s3) 0 6px;
+}
+
+.page-head .page-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

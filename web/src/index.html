@@ -9,14 +9,22 @@
       name="description"
       content="وظّفني بيجمع إعلانات الوظائف من مصادر متعددة ويرتّبها في مكان واحد: وظائف تقنية، تسويق، مبيعات، هندسة، محاسبة، ووظائف عن بُعد في مصر والخليج."
     />
-    <meta name="theme-color" content="#0f7a5f" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="theme-color" content="#111111" />
+
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+    <!-- خطوط الهوية مستضافة محليًا: Alexandria + IBM Plex Sans Arabic + Space Grotesk -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="fonts/Alexandria-900-arabic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="preload" href="fonts/Alexandria-900-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="fonts/fonts.css" data-beasties-skip />
   </head>
   <body>
     <app-root></app-root>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   absoluteDate,
@@ -9,7 +9,8 @@ import {
   salaryLabel,
   seniorityLabel,
 } from '../../core/format';
-import { JobDetail } from '../../core/models';
+import { JobCard, JobDetail } from '../../core/models';
+import { SavedJobsService } from '../../core/saved-jobs.service';
 import { responseStatusSetter } from '../../core/response-status';
 import { SeoService } from '../../core/seo.service';
 import { AdSlotComponent } from '../../shared/ad-slot/ad-slot';
@@ -33,8 +34,52 @@ const EMPLOYMENT_SCHEMA: Record<string, string> = {
 })
 export class JobDetailPage {
   private readonly seo = inject(SeoService);
+  private readonly store = inject(SavedJobsService);
 
   readonly job = input<JobDetail | null>(null);
+
+  protected readonly saved = signal(false);
+  protected readonly applied = signal(false);
+
+  private readonly card = computed<JobCard | null>(() => {
+    const job = this.job();
+    if (!job) return null;
+    return {
+      id: job.id,
+      slug: job.slug,
+      title: job.title,
+      city: job.city,
+      country: job.country,
+      isRemote: job.isRemote,
+      employmentType: job.employmentType,
+      seniority: job.seniority,
+      salaryMin: job.salaryMin,
+      salaryMax: job.salaryMax,
+      currency: job.currency,
+      salaryPeriod: job.salaryPeriod,
+      postedAt: job.postedAt,
+      score: 0,
+      company: { name: job.company.name, slug: job.company.slug, logoUrl: job.company.logoUrl },
+      category: job.category,
+      source: job.source,
+      skillsCount: job.skills.length,
+    };
+  });
+
+  protected toggleSave(): void {
+    const card = this.card();
+    if (!card) return;
+    this.store.toggle(card);
+    this.saved.set(this.store.isSaved(card.slug));
+  }
+
+  protected toggleApplied(): void {
+    const card = this.card();
+    if (!card) return;
+    if (this.store.isApplied(card.slug)) this.store.unmarkApplied(card.slug);
+    else this.store.markApplied(card.slug);
+    this.applied.set(this.store.isApplied(card.slug));
+  }
 
   protected readonly formatNumber = formatNumber;
   protected readonly absoluteDate = absoluteDate;
@@ -77,6 +122,13 @@ export class JobDetailPage {
 
   constructor() {
     const setStatus = responseStatusSetter();
+
+    effect(() => {
+      const card = this.card();
+      if (!card) return;
+      this.saved.set(this.store.isSaved(card.slug));
+      this.applied.set(this.store.isApplied(card.slug));
+    });
 
     effect(() => {
       const job = this.job();

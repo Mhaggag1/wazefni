@@ -3,7 +3,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" routerLink="/" aria-label="وظّفني — الصفحة الرئيسية">
-      <span class="brand-mark" aria-hidden="true">و</span>
+      <img class="brand-mark" src="brand/mark.svg" alt="" width="34" height="34" />
       <span class="brand-text">
         <strong>وظّفني</strong>
         <small>وظائف في مكان واحد</small>
@@ -15,11 +15,10 @@
       <a routerLink="/articles" routerLinkActive="active">المقالات</a>
       <a routerLink="/about" routerLinkActive="active">من نحن</a>
       <a routerLink="/contact" routerLinkActive="active">تواصل معنا</a>
-      <a class="btn btn-primary nav-cta" routerLink="/jobs">تصفح الوظائف</a>
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn-primary btn-sm desktop-cta" routerLink="/jobs">تصفح الوظائف</a>
+      <a class="btn btn-accent btn-sm header-cta" routerLink="/jobs">تصفح الوظائف</a>
       <button
         class="menu-toggle"
         type="button"
@@ -39,10 +38,10 @@
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="container footer-top">
     <div class="footer-brand">
       <a class="brand" routerLink="/">
-        <span class="brand-mark" aria-hidden="true">و</span>
+        <img class="brand-mark" src="brand/mark.svg" alt="" width="34" height="34" />
         <span class="brand-text"><strong>وظّفني</strong></span>
       </a>
       <p>
@@ -51,29 +50,42 @@
       </p>
     </div>
 
-    <div class="footer-col">
+    <nav class="footer-col" aria-label="اكتشف">
       <h3>اكتشف</h3>
       <a routerLink="/jobs">كل الوظائف</a>
       <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">وظائف عن بُعد</a>
       <a routerLink="/jobs" [queryParams]="{ sort: 'salary' }">أعلى المرتبات</a>
       <a routerLink="/articles">المقالات</a>
-    </div>
+    </nav>
 
-    <div class="footer-col">
+    <nav class="footer-col" aria-label="وظائف حسب">
+      <h3>وظائف حسب</h3>
+      <a routerLink="/cities">المدن</a>
+      <a routerLink="/companies">الشركات</a>
+      <a routerLink="/niche/no-experience">بدون خبرة</a>
+      <a routerLink="/niche/internships">تدريب وحديث تخرج</a>
+      <a routerLink="/niche/part-time">بارت تايم</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="الموقع">
       <h3>الموقع</h3>
       <a routerLink="/about">من نحن</a>
+      <a routerLink="/how-we-collect">إزاي بنجمع الوظائف</a>
+      <a routerLink="/post-a-job">انشر وظيفة</a>
+      <a routerLink="/alerts">تنبيهات الوظائف</a>
+      <a routerLink="/saved">وظائف محفوظة</a>
       <a routerLink="/contact">تواصل معنا</a>
       <a routerLink="/privacy">سياسة الخصوصية</a>
       <a routerLink="/terms">شروط الاستخدام</a>
       <button class="footer-link-btn" type="button" (click)="openCookieSettings()">
         إعدادات الكوكيز
       </button>
-    </div>
+    </nav>
   </div>
 
   <div class="container footer-bottom">
-    <p>© {{ year }} وظّفني. جميع الحقوق محفوظة.</p>
-    <p class="footer-note">
+    <p>© {{ year }} وظّفني</p>
+    <p>
       إعلانات الوظائف مجمّعة من مصادر خارجية — راجع دائمًا الجهة المعلنة قبل التقديم.
     </p>
   </div>

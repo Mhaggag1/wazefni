@@ -10,8 +10,11 @@ import { SeoService } from '../../core/seo.service';
   template: `
     <section class="page-head">
       <div class="container">
+        <p class="eyebrow">محتوى وظّفني</p>
         <h1>مقالات ودلائل مهنية</h1>
-        <p>محتوى عملي عن الرواتب، السيرة الذاتية، والانترفيو — مكتوب عشان يساعدك تاخد قرار أفضل.</p>
+        <p class="page-sub">
+          محتوى عملي عن الرواتب والسيرة الذاتية والانترفيو — مكتوب عشان يساعدك تاخد قرار أفضل.
+        </p>
       </div>
     </section>
 
@@ -24,18 +27,20 @@ import { SeoService } from '../../core/seo.service';
           <p>بنكتب محتوى جديد باستمرار — ارجع قريب.</p>
         </div>
       } @else {
-        <div class="articles">
+        <div class="articles-list">
           @for (article of articles()!; track article.id) {
-            <a class="article-card card" [routerLink]="['/articles', article.slug]">
-              <div class="article-top">
-                @if (article.category) {
-                  <span class="badge badge-primary">{{ article.category }}</span>
-                }
-                <span class="article-date">{{ date(article.publishedAt) }}</span>
+            <a class="article-row" [routerLink]="['/articles', article.slug]">
+              <div class="article-text">
+                <div class="article-top">
+                  @if (article.category) {
+                    <span class="badge">{{ article.category }}</span>
+                  }
+                  <span class="article-date">{{ date(article.publishedAt) }}</span>
+                </div>
+                <h2>{{ article.title }}</h2>
+                <p>{{ article.excerpt }}</p>
               </div>
-              <h2>{{ article.title }}</h2>
-              <p>{{ article.excerpt }}</p>
-              <span class="read-more">اقرأ المقال ←</span>
+              <span class="read-more" aria-hidden="true">اقرأ</span>
             </a>
           }
         </div>
@@ -43,78 +48,81 @@ import { SeoService } from '../../core/seo.service';
     </section>
   `,
   styles: `
-    .page-head {
-      padding-block: 2.2rem 1.8rem;
-      background: linear-gradient(180deg, #fbfcfa, var(--bg));
-      border-bottom: 1px solid var(--border);
-    }
-
-    .page-head h1 {
-      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
-      margin: 0 0 0.4rem;
-    }
-
-    .page-head p {
-      margin: 0;
-      color: var(--muted);
-      max-width: 60ch;
-    }
-
-    .articles {
+    .articles-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-      gap: 1rem;
+      border-top: 1px solid var(--line);
     }
 
-    .article-card {
+    .article-row {
       display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      padding: 1.3rem;
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.18s ease;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--s5);
+      padding-block: var(--s4);
+      border-bottom: 1px solid var(--line);
+      transition: background-color 0.15s ease;
     }
 
-    .article-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+    .article-row:hover {
+      background: var(--surface);
+    }
+
+    .article-row:hover h2 {
+      color: var(--brand);
+    }
+
+    .article-text {
+      min-width: 0;
+      max-width: 68ch;
     }
 
     .article-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
+      gap: var(--s2);
+      margin-bottom: 6px;
     }
 
     .article-date {
-      font-size: 0.76rem;
-      color: var(--muted);
+      font-size: 0.6875rem;
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
     }
 
-    .article-card h2 {
-      font-size: 1.05rem;
-      margin: 0;
+    .article-row h2 {
+      font-size: 1.0625rem;
+      font-weight: 600;
       line-height: 1.5;
+      margin: 0 0 6px;
+      transition: color 0.15s ease;
     }
 
-    .article-card p {
+    .article-row p {
       margin: 0;
-      font-size: 0.87rem;
+      font-size: 0.875rem;
+      line-height: 1.8;
       color: var(--muted);
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
     .read-more {
-      margin-top: auto;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary-strong);
+      flex: none;
+      margin-top: 26px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--brand);
+      padding-inline-start: var(--s3);
+      border-inline-start: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 620px) {
+      .read-more {
+        display: none;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

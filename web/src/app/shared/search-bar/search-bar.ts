@@ -5,53 +5,66 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal } fro
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="search" role="search" (submit)="submit($event)">
-      <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M10 2a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"
+      <label class="search-field">
+        <span class="visually-hidden">ابحث عن وظيفة</span>
+        <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="m12.8 12.8 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <input
+          class="search-input"
+          type="search"
+          name="q"
+          dir="auto"
+          [value]="value()"
+          (input)="onInput($event)"
+          [attr.placeholder]="placeholder()"
+          aria-label="ابحث عن وظيفة"
         />
-      </svg>
-      <input
-        class="search-input"
-        type="search"
-        name="q"
-        [value]="value()"
-        (input)="onInput($event)"
-        [attr.placeholder]="placeholder()"
-        aria-label="ابحث عن وظيفة"
-      />
-      <button class="btn btn-primary search-btn" type="submit">ابحث</button>
+      </label>
+      <button class="btn btn-accent search-btn" type="submit">ابحث</button>
     </form>
   `,
   styles: `
     .search {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.4rem 0.4rem 1rem;
+      align-items: stretch;
+      gap: 0;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      box-shadow: 0 14px 34px -22px rgba(16, 22, 19, 0.4);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 5px;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     }
 
     .search:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(15, 122, 95, 0.12);
+      border-color: var(--brand);
+      box-shadow: var(--focus-ring);
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      padding-inline: 12px;
     }
 
     .search-icon {
       flex: none;
-      color: var(--muted);
+      color: var(--faint);
     }
 
     .search-input {
       flex: 1;
       min-width: 0;
       border: 0;
-      padding: 0.6rem 0.25rem;
+      padding: 0.5rem 0;
       font: inherit;
-      font-size: 1rem;
+      font-size: 0.9375rem;
       color: var(--ink);
       background: transparent;
     }
@@ -66,17 +79,17 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal } fro
 
     .search-btn {
       flex: none;
+      padding-inline: 1.4rem;
     }
 
     @media (max-width: 520px) {
       .search {
-        border-radius: 16px;
-        padding: 0.4rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 6px;
       }
 
-      .search-icon {
-        margin-inline-start: 0.5rem;
+      .search-field {
+        padding-block: 4px;
       }
 
       .search-btn {

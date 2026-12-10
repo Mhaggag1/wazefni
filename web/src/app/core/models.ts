@@ -98,7 +98,41 @@ export interface JobListResponse {
 
 export interface CityCount {
   city: string;
+  slug: string;
   jobsCount: number;
+}
+
+export interface CitySibling {
+  city: string;
+  slug: string;
+  country: string | null;
+  jobsCount: number;
+}
+
+export interface CityPage {
+  city: string;
+  slug: string;
+  country: string | null;
+  jobsCount: number;
+  remoteCount: number;
+  jobs: JobCard[];
+  siblings: CitySibling[];
+}
+
+export interface CompanySummary {
+  name: string;
+  slug: string;
+  industry: string | null;
+  logoUrl: string | null;
+  jobsCount: number;
+}
+
+export interface CompanyPage extends CompanySummary {
+  id: string;
+  size: string | null;
+  website: string | null;
+  lastPostedAt: string | null;
+  jobs: JobCard[];
 }
 
 export interface SkillCount extends Skill {

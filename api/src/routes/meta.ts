@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../db';
+import { toCitySlug } from '../lib/city-slug';
+import { jobCardSelect, toJobCard } from './jobs';
 
 export const metaRouter = Router();
 
@@ -15,20 +17,138 @@ metaRouter.get('/categories', async (_req, res) => {
   });
 });
 
-/** GET /api/cities — أكتر المدن فيها وظائف */
+/** GET /api/cities — أكتر المدن فيها وظائف + slug لكل مدينة */
 metaRouter.get('/cities', async (_req, res) => {
   const rows = await prisma.job.groupBy({
     by: ['city'],
     where: { city: { not: null } },
     _count: { _all: true },
     orderBy: { _count: { city: 'desc' } },
-    take: 30,
+    take: 40,
   });
 
   res.json({
     data: rows
       .filter((row) => row.city && row.city.trim().length > 1)
-      .map((row) => ({ city: row.city, jobsCount: row._count._all })),
+      .map((row) => ({ city: row.city, slug: toCitySlug(row.city as string), jobsCount: row._count._all })),
+  });
+});
+
+/** GET /api/cities/:slug — صفحة مدينة: بياناتها + وظائفها */
+metaRouter.get('/cities/:slug', async (req, res) => {
+  const slug = req.params.slug;
+  const rows = await prisma.job.groupBy({
+    by: ['city', 'country'],
+    where: { city: { not: null } },
+    _count: { _all: true },
+  });
+
+  const match = rows.find((row) => row.city && toCitySlug(row.city) === slug);
+  if (!match?.city) {
+    res.status(404).json({ error: 'not_found' });
+    return;
+  }
+
+  const city = match.city;
+  const where = { city: { contains: city } };
+
+  const [jobs, total, remote] = await Promise.all([
+    prisma.job.findMany({
+      where,
+      orderBy: [{ score: 'desc' }, { postedAt: 'desc' }],
+      take: 20,
+      select: jobCardSelect,
+    }),
+    prisma.job.count({ where }),
+    prisma.job.count({ where: { ...where, isRemote: true } }),
+  ]);
+
+  const siblings = rows
+    .filter((row) => row.city && row.city !== city)
+    .sort((a, b) => b._count._all - a._count._all)
+    .slice(0, 8)
+    .map((row) => ({
+      city: row.city as string,
+      slug: toCitySlug(row.city as string),
+      country: row.country,
+      jobsCount: row._count._all,
+    }));
+
+  res.json({
+    data: {
+      city,
+      slug,
+      country: match.country,
+      jobsCount: total,
+      remoteCount: remote,
+      jobs: jobs.map(toJobCard),
+      siblings,
+    },
+  });
+});
+
+/** GET /api/companies — الشركات اللي عندها وظائف */
+metaRouter.get('/companies', async (_req, res) => {
+  const companies = await prisma.company.findMany({
+    where: { jobs: { some: {} } },
+    orderBy: { jobs: { _count: 'desc' } },
+    take: 60,
+    select: {
+      name: true,
+      slug: true,
+      industry: true,
+      logoUrl: true,
+      _count: { select: { jobs: true } },
+    },
+  });
+
+  res.json({
+    data: companies.map(({ _count, ...company }) => ({ ...company, jobsCount: _count.jobs })),
+  });
+});
+
+/** GET /api/companies/:slug — صفحة شركة: بياناتها + وظائفها */
+metaRouter.get('/companies/:slug', async (req, res) => {
+  const company = await prisma.company.findUnique({
+    where: { slug: req.params.slug },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      industry: true,
+      size: true,
+      website: true,
+      logoUrl: true,
+    },
+  });
+
+  if (!company) {
+    res.status(404).json({ error: 'not_found' });
+    return;
+  }
+
+  const [jobs, total, latestPostedAt] = await Promise.all([
+    prisma.job.findMany({
+      where: { companyId: company.id },
+      orderBy: [{ score: 'desc' }, { postedAt: 'desc' }],
+      take: 20,
+      select: jobCardSelect,
+    }),
+    prisma.job.count({ where: { companyId: company.id } }),
+    prisma.job.findFirst({
+      where: { companyId: company.id, postedAt: { not: null } },
+      orderBy: { postedAt: 'desc' },
+      select: { postedAt: true },
+    }),
+  ]);
+
+  res.json({
+    data: {
+      ...company,
+      jobsCount: total,
+      lastPostedAt: latestPostedAt?.postedAt ?? null,
+      jobs: jobs.map(toJobCard),
+    },
   });
 });
 

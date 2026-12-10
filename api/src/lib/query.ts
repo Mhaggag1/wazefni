@@ -5,6 +5,7 @@ export const jobListQuerySchema = z.object({
   city: z.string().trim().max(80).optional(),
   category: z.string().trim().max(80).optional(),
   type: z.string().trim().max(40).optional(),
+  seniority: z.string().trim().max(40).optional(),
   skill: z.string().trim().max(60).optional(),
   remote: z.enum(['true', 'false']).optional(),
   salaryMin: z.coerce.number().int().min(0).max(10_000_000).optional(),

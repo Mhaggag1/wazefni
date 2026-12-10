@@ -1,46 +1,74 @@
 @if (home(); as data) {
   <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow">تجميع ذكي للوظائف</span>
-        <h1>
-          وظيفتك الجاية.
-          <span>في مكان واحد.</span>
-        </h1>
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+        <span class="eyebrow">وظائف مجمّعة من مصادر متعددة</span>
+        <h1>وظيفتك الجاية،<br />في مكان واحد.</h1>
         <p class="hero-sub">
-          بنجمع إعلانات الوظائف من مصادر متعددة، ننضّفها ونرتّبها عشان تلاقي المناسب أسرع — من غير ما
-          تتنقل بين عشر مواقع.
+          بنجمع إعلانات الوظائف من مصادر مختلفة، ننضّفها ونشيل المكرر، ونرتّبها حسب الحداثة ووضوح
+          المرتب — بدل ما تتنقّل بين عشر مواقع.
         </p>
 
         <app-search-bar (searched)="search($event)" />
 
-        <div class="popular">
-          <span>الأكثر بحثًا:</span>
+        <p class="popular">
+          <span>الأكثر بحثًا</span>
           <a routerLink="/jobs" [queryParams]="{ q: 'Angular' }">Angular</a>
           <a routerLink="/jobs" [queryParams]="{ q: 'تسويق' }">تسويق</a>
           <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">عن بُعد</a>
           <a routerLink="/jobs" [queryParams]="{ q: 'محاسب' }">محاسبة</a>
+        </p>
         </div>
+
+        <aside class="hero-points" aria-label="مزايا وظّفني">
+          <ul>
+            <li>
+              <span class="n">01</span>
+              <div>
+                <strong>مصدر واحد للبحث</strong>
+                <p>بدل ما تفتح عشر مواقع كل يوم وتقارن بنفسك.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">02</span>
+              <div>
+                <strong>مرتب واضح قبل التقديم</strong>
+                <p>الوظائف اللي معلنة راتبها بتظهر بالرقم على طول.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">03</span>
+              <div>
+                <strong>تقديم على المصدر</strong>
+                <p>من غير وسيط، ومن غير ما تسجّل بيانات زيادة.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
       </div>
 
-      <aside class="hero-panel" aria-label="أرقام سريعة">
-        <div class="stat">
-          <strong>{{ formatNumber(data.stats.jobs) }}</strong>
-          <span>وظيفة متاحة</span>
-        </div>
-        <div class="stat">
-          <strong>{{ formatNumber(data.stats.companies) }}</strong>
-          <span>شركة</span>
-        </div>
-        <div class="stat">
-          <strong>{{ formatNumber(data.stats.newToday) }}</strong>
-          <span>وظيفة جديدة اليوم</span>
-        </div>
-        <div class="stat accent">
-          <strong>{{ formatNumber(data.stats.remote) }}</strong>
-          <span>وظيفة عن بُعد</span>
-        </div>
-      </aside>
+      <div class="hero-stats">
+        <dl aria-label="أرقام سريعة">
+          <div>
+            <dt>وظيفة متاحة</dt>
+            <dd>{{ formatNumber(data.stats.jobs) }}</dd>
+          </div>
+          <div>
+            <dt>شركة</dt>
+            <dd>{{ formatNumber(data.stats.companies) }}</dd>
+          </div>
+          <div>
+            <dt>نُشرت اليوم</dt>
+            <dd>{{ formatNumber(data.stats.newToday) }}</dd>
+          </div>
+          <div>
+            <dt>عن بُعد</dt>
+            <dd>{{ formatNumber(data.stats.remote) }}</dd>
+          </div>
+        </dl>
+        <p class="stats-note">الأرقام بتتحدّث أوتوماتيك من المصادر المتصلة.</p>
+      </div>
     </div>
   </section>
 
@@ -50,35 +78,32 @@
         <h2>ابحث حسب المجال</h2>
         <p>اختار تخصصك ووصل للوظائف المناسبة على طول.</p>
       </div>
-      <a class="btn btn-ghost btn-sm" routerLink="/jobs">كل الوظائف</a>
+      <a class="head-action" routerLink="/jobs">كل الوظائف ←</a>
     </div>
 
-    <div class="categories">
+    <nav class="category-list" aria-label="المجالات">
       @for (category of data.categories; track category.slug) {
-        <a class="category" [routerLink]="['/category', category.slug]">
-          <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
-          <span class="category-body">
-            <strong>{{ category.name }}</strong>
-            <small>{{ formatNumber(category.jobsCount) }} وظيفة</small>
-          </span>
+        <a class="category-link" [routerLink]="['/category', category.slug]">
+          <span class="category-name">{{ category.name }}</span>
+          <span class="category-count">{{ formatNumber(category.jobsCount) }}</span>
         </a>
       }
-    </div>
+    </nav>
   </section>
 
   <section class="section container">
     <div class="section-head">
       <div>
         <h2>أحدث الوظائف</h2>
-        <p>إعلانات لسه نازلة من مصادر مختلفة.</p>
+        <p>إعلانات لسه نازلة من المصادر.</p>
       </div>
-      <a class="btn btn-ghost btn-sm" routerLink="/jobs" [queryParams]="{ sort: 'latest' }">
-        شوف الكل
+      <a class="head-action" routerLink="/jobs" [queryParams]="{ sort: 'latest' }">
+        شوف الكل ←
       </a>
     </div>
 
     @if (data.latest.data.length) {
-      <div class="grid-jobs">
+      <div class="job-list">
         @for (job of data.latest.data; track job.id) {
           <app-job-card [job]="job" />
         }
@@ -91,30 +116,30 @@
     }
   </section>
 
-  <section class="section how">
-    <div class="container">
+  <section class="section container">
+    <div class="how">
       <div class="section-head">
         <div>
-          <h2>إزاي وظّفني بيشتغل؟</h2>
-          <p>ثلاث خطوات بينك وبين الوظيفة المناسبة.</p>
+          <h2>إزاي وظّفني بيشتغل</h2>
+          <p>من الإعلان المتفرّق لحد ما تقدّم.</p>
         </div>
       </div>
 
       <div class="steps">
         <div class="step">
-          <span class="step-num">1</span>
+          <span class="step-num">01</span>
           <h3>بنجمع</h3>
-          <p>بنسحب الإعلانات من مصادر موثوقة بشكل دوري — مش محتاج تفتح كل موقع لوحده.</p>
+          <p>بنسحب الإعلانات من مصادر موثوقة بشكل دوري، من غير ما تفتح كل موقع لوحده.</p>
         </div>
         <div class="step">
-          <span class="step-num">2</span>
+          <span class="step-num">02</span>
           <h3>بننضّف ونرتّب</h3>
-          <p>بنشيل التكرار، نوحّد البيانات، ونحسب أولوية لكل وظيفة حسب الحداثة ووضوح المرتب.</p>
+          <p>بنشيل التكرار، نوحّد الصيغة، ونحسب أولوية لكل وظيفة حسب الحداثة ووضوح المرتب.</p>
         </div>
         <div class="step">
-          <span class="step-num">3</span>
-          <h3>بتقدّم بأمان</h3>
-          <p>رابط التقديم بيوديك للمصدر الأصلي دايمًا، مع كل التفاصيل والمهارات المطلوبة.</p>
+          <span class="step-num">03</span>
+          <h3>بتقدّم من المصدر</h3>
+          <p>رابط التقديم بيوديك للجهة المعلنة الأصلية، ومعاك كل التفاصيل والمهارات المطلوبة.</p>
         </div>
       </div>
     </div>
@@ -127,18 +152,22 @@
           <h2>دلائل ومقالات</h2>
           <p>محتوى عملي عن الرواتب والسيرة الذاتية والانترفيو.</p>
         </div>
-        <a class="btn btn-ghost btn-sm" routerLink="/articles">كل المقالات</a>
+        <a class="head-action" routerLink="/articles">كل المقالات ←</a>
       </div>
 
-      <div class="articles-grid">
+      <div class="article-list">
         @for (article of data.articles.slice(0, 3); track article.id) {
-          <a class="article-card card" [routerLink]="['/articles', article.slug]">
-            @if (article.category) {
-              <span class="badge badge-primary">{{ article.category }}</span>
-            }
-            <h3>{{ article.title }}</h3>
-            <p>{{ article.excerpt }}</p>
-            <span class="read-more">اقرأ المقال ←</span>
+          <a class="article-row" [routerLink]="['/articles', article.slug]">
+            <span class="article-meta">
+              @if (article.category) {
+                <span class="badge">{{ article.category }}</span>
+              }
+            </span>
+            <span class="article-body">
+              <strong><bdi>{{ article.title }}</bdi></strong>
+              <span><bdi>{{ article.excerpt }}</bdi></span>
+            </span>
+            <span class="article-arrow" aria-hidden="true">←</span>
           </a>
         }
       </div>

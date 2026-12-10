@@ -6,12 +6,12 @@
       <span>{{ content().title }}</span>
     </nav>
     <h1>{{ content().heading }}</h1>
-    <p class="intro">{{ content().intro }}</p>
+    <p class="page-sub">{{ content().intro }}</p>
   </div>
 </section>
 
 <section class="container section">
-  <div class="prose card static-body">
+  <div class="prose static-body">
     @for (block of content().blocks; track $index) {
       @switch (block.type) {
         @case ('h2') {

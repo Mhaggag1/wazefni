@@ -6,9 +6,9 @@
       @if (activeCategory()) {
         <a routerLink="/jobs">الوظائف</a>
         <span aria-hidden="true">/</span>
-        <span>{{ activeCategory()!.name }}</span>
+        <span class="current">{{ activeCategory()!.name }}</span>
       } @else {
-        <span>الوظائف</span>
+        <span class="current">الوظائف</span>
       }
     </nav>
 
@@ -27,18 +27,18 @@
     {{ showFilters() ? 'إخفاء الفلاتر' : 'الفلاتر' }}
   </button>
 
-  <aside class="filters card" [class.open]="showFilters()" aria-label="فلاتر الوظائف">
+  <aside class="filters" [class.open]="showFilters()" aria-label="فلاتر الوظائف">
     <form class="filter-search" (submit)="onSearch($event)">
       <label class="field-label" for="job-search">بحث</label>
       <input
         id="job-search"
         class="input"
         type="search"
+        dir="auto"
         [value]="searchDraft()"
         (input)="onSearchInput($event)"
         placeholder="مسمى وظيفي أو شركة"
       />
-      <button class="btn btn-soft btn-sm btn-block" type="submit">تطبيق البحث</button>
     </form>
 
     <div class="field">
@@ -121,16 +121,17 @@
       <span>وظائف عن بُعد فقط</span>
     </label>
 
-    <button class="btn btn-ghost btn-sm btn-block" type="button" (click)="reset()">
-      مسح كل الفلاتر
-    </button>
+    <div class="filter-actions">
+      <button class="btn btn-soft btn-sm" type="submit">تطبيق</button>
+      <button class="btn-link" type="button" (click)="reset()">مسح الكل</button>
+    </div>
   </aside>
 
   <div class="jobs-main">
     <div class="toolbar">
       <span class="results-count">{{ totalLabel() }}</span>
       <label class="sort-field">
-        <span class="field-label">ترتيب</span>
+        <span class="field-label">ترتيب حسب</span>
         <select
           class="select"
           [value]="filters().sort"
@@ -151,7 +152,7 @@
             <span aria-hidden="true">×</span>
           </button>
         }
-        <button class="chip chip-reset" type="button" (click)="reset()">مسح الكل</button>
+        <button class="btn-link" type="button" (click)="reset()">مسح الكل</button>
       </div>
     }
 
@@ -166,7 +167,7 @@
         <button class="btn btn-soft btn-sm" type="button" (click)="reset()">مسح الفلاتر</button>
       </div>
     } @else {
-      <div class="grid-jobs">
+      <div class="job-list">
         @for (job of list()!.data; track job.id) {
           <app-job-card [job]="job" />
         }
