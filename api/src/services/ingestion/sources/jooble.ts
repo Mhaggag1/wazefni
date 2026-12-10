@@ -66,6 +66,14 @@ function buildTargets(): JoobleTarget[] {
   return targets;
 }
 
+function fetchPage(target: JoobleTarget, keywords: string, page: number) {
+  return fetchJson<JoobleResponse>(`${target.host}/api/${target.key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keywords, location: target.location, page: String(page) }),
+  });
+}
+
 export const joobleSource: JobSource = {
   key: 'jooble',
   name: 'Jooble',
@@ -73,31 +81,55 @@ export const joobleSource: JobSource = {
   isConfigured: () =>
     Boolean(env.jooble.apiKey) || Object.values(env.jooble.regions).some(Boolean),
   async fetchJobs(): Promise<RawJob[]> {
-    const { keywords, pages } = env.jooble;
+    const { keywords, pages, delayMs } = env.jooble;
     const targets = buildTargets();
     if (!targets.length) return [];
+
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const jobs: RawJob[] = [];
     const seen = new Set<string>();
 
     for (const target of targets) {
-      for (let page = 1; page <= pages; page++) {
+      // سقف الصفحات = JOOBLE_PAGES أو اللي متاح فعلًا للدولة، أيهما أقل
+      let maxPages = pages;
+
+      for (let page = 1; page <= maxPages; page++) {
         let data: JoobleResponse;
 
         try {
-          data = await fetchJson<JoobleResponse>(`${target.host}/api/${target.key}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ keywords, location: target.location, page: String(page) }),
-          });
+          data = await fetchPage(target, keywords, page);
         } catch (error) {
-          // فشل دولة واحدة ميقفش باقي الدول
-          console.warn(
-            `[ingest:jooble] ${target.label} page ${page} failed:`,
-            (error as Error).message,
-          );
-          break;
+          // محاولة تانية بعد انتظار لو Jooble ضغط علينا (429/5xx)
+          const message = (error as Error).message;
+          const retryable = /HTTP (429|5\d\d)/.test(message);
+          if (retryable) {
+            await sleep(delayMs + 2000);
+            try {
+              data = await fetchPage(target, keywords, page);
+            } catch (retryError) {
+              console.warn(
+                `[ingest:jooble] ${target.label} page ${page} failed after retry:`,
+                (retryError as Error).message,
+              );
+              break;
+            }
+          } else {
+            // فشل دولة واحدة ميقفش باقي الدول
+            console.warn(
+              `[ingest:jooble] ${target.label} page ${page} failed:`,
+              message,
+            );
+            break;
+          }
         }
+
+        if (page === 1 && data.totalCount) {
+          const available = Math.ceil(data.totalCount / 30);
+          maxPages = Math.min(pages, available);
+        }
+
+        if (delayMs) await sleep(delayMs);
 
         if (!data.jobs?.length) break;
 

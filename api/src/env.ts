@@ -66,7 +66,10 @@ export const env = {
       .split(',')
       .map((location) => location.trim())
       .filter(Boolean),
-    pages: num(process.env.JOOBLE_PAGES, 2),
+    // عدد الصفحات لكل دولة (كل صفحة ٣٠ وظيفة). السقف بيتظبط من JOOBLE_PAGES،
+    // وبنقف برضه عند اللي Jooble بيقول إنه متاح فعلًا للدولة.
+    pages: Math.max(1, Math.min(40, num(process.env.JOOBLE_PAGES, 12))),
+    delayMs: Math.max(0, Math.min(3000, num(process.env.JOOBLE_DELAY_MS, 350))),
     // مفاتيح المواقع الإقليمية (كل مفتاح بيشتغل على دومينه بس)
     regions: {
       eg: process.env.JOOBLE_EG_KEY ?? '',

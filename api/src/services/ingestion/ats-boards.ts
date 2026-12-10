@@ -37,6 +37,10 @@ export const DEFAULT_ATS_BOARDS: AtsBoard[] = [
   { provider: 'workable', token: 'foodics', company: 'Foodics' },
   { provider: 'ashby', token: 'rain', company: 'Rain' },
   { provider: 'workable', token: 'hudabeauty', company: 'Huda Beauty' },
+  { provider: 'lever', token: 'aldar', company: 'Aldar Properties' },
+  { provider: 'greenhouse', token: 'jumia', company: 'Jumia' },
+  { provider: 'greenhouse', token: 'deliveroo', company: 'Deliveroo' },
+  { provider: 'lever', token: 'trendyol', company: 'Trendyol' },
 
   // ريموت عالمي
   { provider: 'greenhouse', token: 'canonical', company: 'Canonical' },
