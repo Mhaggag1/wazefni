@@ -35,6 +35,8 @@ export const DEFAULT_ATS_BOARDS: AtsBoard[] = [
   { provider: 'ashby', token: 'echeloncareers', company: 'Echelon' },
   { provider: 'workable', token: 'salla', company: 'Salla' },
   { provider: 'workable', token: 'foodics', company: 'Foodics' },
+  { provider: 'ashby', token: 'rain', company: 'Rain' },
+  { provider: 'workable', token: 'hudabeauty', company: 'Huda Beauty' },
 
   // ريموت عالمي
   { provider: 'greenhouse', token: 'canonical', company: 'Canonical' },

@@ -61,7 +61,44 @@ const COUNTRY_LABELS: Record<string, string> = {
   om: 'عمان',
   jordan: 'الأردن',
   jo: 'الأردن',
+  lebanon: 'لبنان',
+  iraq: 'العراق',
+  morocco: 'المغرب',
+  tunisia: 'تونس',
+  algeria: 'الجزائر',
+  turkey: 'تركيا',
+  pakistan: 'باكستان',
+  india: 'الهند',
+  spain: 'إسبانيا',
+  germany: 'ألمانيا',
+  france: 'فرنسا',
+  netherlands: 'هولندا',
+  poland: 'بولندا',
+  portugal: 'البرتغال',
+  'united kingdom': 'بريطانيا',
+  uk: 'بريطانيا',
+  'united states': 'الولايات المتحدة',
+  usa: 'الولايات المتحدة',
+  us: 'الولايات المتحدة',
 };
+
+/**
+ * بعض الـ ATS بتحط ولاية أمريكية في خانة الدولة ("NY"، "California").
+ * دي مش دولة، فبنخليها فاضية بدل ما تظهر كدولة في الفلتر.
+ */
+const US_STATES = new Set([
+  'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'de', 'fl', 'ga', 'hi', 'id', 'il', 'in', 'ia', 'ks',
+  'ky', 'la', 'me', 'md', 'ma', 'mi', 'mn', 'ms', 'mo', 'mt', 'ne', 'nv', 'nh', 'nj', 'nm', 'ny',
+  'nc', 'nd', 'oh', 'ok', 'or', 'pa', 'ri', 'sc', 'sd', 'tn', 'tx', 'ut', 'vt', 'va', 'wa', 'wv',
+  'wi', 'wy', 'dc',
+  'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware',
+  'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky',
+  'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi',
+  'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico',
+  'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania',
+  'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont',
+  'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming',
+]);
 
 /** أشهر مدن مصر والخليج → تسمية عربية موحّدة */
 const CITY_LABELS: Record<string, string> = {
@@ -144,6 +181,11 @@ export function normalizeRawJob(raw: RawJob, now = new Date()): NormalizedJob {
 
   let country = label(raw.country, COUNTRY_LABELS);
   let city = label(raw.city, CITY_LABELS);
+  // ولاية أمريكية في خانة الدولة = مش دولة
+  if (country && US_STATES.has(country.toLowerCase())) {
+    country = null;
+    if (city && US_STATES.has(city.toLowerCase())) city = null;
+  }
   // لو المصدر حط اسم الدولة في خانة المدينة (مثل "Egypt") نعتبرها غير محددة
   if (city && country && (city === country || COUNTRY_LABELS[city.toLowerCase()] === country)) {
     city = null;

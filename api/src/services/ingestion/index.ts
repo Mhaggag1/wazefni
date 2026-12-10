@@ -5,8 +5,10 @@ import { normalizeRawJob } from './normalize';
 import { computeJobScore } from './score';
 import { adzunaSource } from './sources/adzuna';
 import { ashbySource, greenhouseSource, leverSource, workableSource } from './sources/ats';
+import { careerjetSource } from './sources/careerjet';
 import { joobleSource } from './sources/jooble';
 import { jsearchSource } from './sources/jsearch';
+import { remoteOkSource } from './sources/remoteok';
 import { CATEGORIES, SKILL_NAMES } from './taxonomy';
 import type { JobSource } from './types';
 
@@ -14,6 +16,8 @@ export const ALL_SOURCES: JobSource[] = [
   adzunaSource,
   joobleSource,
   jsearchSource,
+  remoteOkSource,
+  careerjetSource,
   greenhouseSource,
   leverSource,
   ashbySource,
@@ -188,14 +192,15 @@ async function persistJob(
         title: job.title,
         description: betterDescription ?? sameSourceJob.description,
         descriptionHtml: sameSourceJob.descriptionHtml ?? job.descriptionHtml,
-        salaryMin: sameSourceJob.salaryMin ?? job.salaryMin,
-        salaryMax: sameSourceJob.salaryMax ?? job.salaryMax,
-        currency: sameSourceJob.currency ?? job.currency,
-        salaryPeriod: sameSourceJob.salaryPeriod ?? job.salaryPeriod,
-        city: sameSourceJob.city ?? job.city,
-        country: sameSourceJob.country ?? job.country,
-        isRemote: sameSourceJob.isRemote || job.isRemote,
-        remoteRegion: sameSourceJob.remoteRegion ?? job.remoteRegion,
+        // نفس المصدر: القيم الجديدة بتغلب، عشان أي تصحيح في التطبيع يوصل للصفوف القديمة
+        salaryMin: job.salaryMin,
+        salaryMax: job.salaryMax,
+        currency: job.currency,
+        salaryPeriod: job.salaryPeriod,
+        city: job.city,
+        country: job.country,
+        isRemote: job.isRemote,
+        remoteRegion: job.remoteRegion,
         postedAt: sameSourceJob.postedAt ?? job.postedAt,
         score: Math.max(sameSourceJob.score, score),
         lastSeenAt: new Date(),
