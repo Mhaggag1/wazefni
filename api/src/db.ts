@@ -1,3 +1,5 @@
+// لازم يتعمل import قبل PrismaClient: env.ts بيحمّل .env وبيضمن إن DATABASE_URL موجود
+import './env';
 import { PrismaClient } from '@prisma/client';
 
 // في التطوير، tsx watch يعيد تحميل الملفات — نمنع تكدس اتصالات Prisma

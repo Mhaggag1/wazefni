@@ -5,16 +5,23 @@
   "description": "Wazefni API — job ingestion, deduplication, ranking and public endpoints",
   "main": "dist/index.js",
   "scripts": {
+    "env:init": "node scripts/ensure-env.mjs",
+    "predev": "npm run env:init",
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
+    "prestart": "npm run env:init",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
+    "predb:push": "npm run env:init",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "preseed": "npm run env:init",
     "seed": "tsx prisma/seed.ts",
+    "preingest": "npm run env:init",
     "ingest": "tsx src/scripts/ingest-cli.ts",
+    "presmoke": "npm run env:init",
     "smoke": "tsx src/scripts/smoke.ts"
   },
   "dependencies": {

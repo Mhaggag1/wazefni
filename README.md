@@ -26,6 +26,8 @@ npm run dev:web
 - الواجهة: http://localhost:4200
 - الـ API: http://localhost:4000/api/health
 
+`npm run setup` بيعمل `api/.env` أوتوماتيك من `api/.env.example` لو مش موجود، وبيولّد `ADMIN_TOKEN` عشوائي — مفاتيح المصادر بتتضاف فيه بعدين.
+
 > البيانات التجريبية بتشتغل من غير أي مفاتيح API — تقدر تبني وتصمّم على طول.
 
 ---
