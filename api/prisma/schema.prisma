@@ -15,7 +15,7 @@ model Source {
   id         String    @id @default(cuid())
   key        String    @unique
   name       String
-  type       String    @default("api") // api | feed | scrape | demo
+  type       String    @default("api") // api | feed | scrape
   enabled    Boolean   @default(true)
   lastRunAt  DateTime?
   lastStatus String?

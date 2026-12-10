@@ -20,7 +20,8 @@
         </p>
       </div>
 
-      <dl class="hero-stats" aria-label="أرقام سريعة">
+      @if (data.stats.jobs > 0) {
+        <dl class="hero-stats" aria-label="أرقام سريعة">
         <div>
           <dd>{{ formatNumber(data.stats.jobs) }}</dd>
           <dt>وظيفة متاحة</dt>
@@ -36,8 +37,9 @@
         <div>
           <dd>{{ formatNumber(data.stats.newToday) }}</dd>
           <dt>نُشرت اليوم</dt>
-        </div>
-      </dl>
+          </div>
+        </dl>
+      }
     </div>
   </section>
 
@@ -97,7 +99,9 @@
             }
           </span>
           <span class="cat-name">{{ category.name }}</span>
-          <span class="cat-count">{{ formatNumber(category.jobsCount) }} وظيفة</span>
+          @if (category.jobsCount > 0) {
+            <span class="cat-count">{{ formatNumber(category.jobsCount) }} وظيفة</span>
+          }
         </a>
       }
     </nav>

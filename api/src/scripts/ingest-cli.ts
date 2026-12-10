@@ -4,15 +4,13 @@ import { jsearchRequestUrl, planJSearchRun } from '../services/ingestion/sources
 
 /**
  * تشغيل السحب يدويًا من التيرمنال:
- *   npm run ingest                      → كل المصادر المتاحة (demo + اللي له مفاتيح)
+ *   npm run ingest                      → كل المصادر اللي مفاتيحها موجودة
  *   npm run ingest -- --source=jooble   → مصدر واحد
- *   npm run ingest -- --no-demo         → من غير البيانات التجريبية
  *   npm run ingest -- --source=jsearch --dry-run  → يعرض استعلامات JSearch من غير ما يبعت طلبات
  */
 async function main() {
   const args = process.argv.slice(2);
   const source = args.find((arg) => arg.startsWith('--source='))?.split('=')[1];
-  const includeDemo = !args.includes('--no-demo');
   const dryRun = args.includes('--dry-run');
 
   if (dryRun) {
@@ -43,7 +41,7 @@ async function main() {
     return;
   }
 
-  const results = await runIngestion({ only: source ? [source] : undefined, includeDemo });
+  const results = await runIngestion({ only: source ? [source] : undefined });
   console.table(results);
 }
 

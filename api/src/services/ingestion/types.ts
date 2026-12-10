@@ -18,7 +18,7 @@ export interface RawJob {
   postedAt?: Date | null;
 }
 
-export type SourceType = 'api' | 'feed' | 'scrape' | 'demo';
+export type SourceType = 'api' | 'feed' | 'scrape';
 
 export interface JobSource {
   key: string;

@@ -103,8 +103,16 @@ export class JobsPage {
   protected readonly totalLabel = computed(() => {
     const total = this.list()?.meta.total;
     if (total === undefined) return 'جاري التحميل...';
+    if (total === 0) return 'لسه مفيش إعلانات';
     return `${formatNumber(total)} وظيفة متاحة`;
   });
+
+  /** سطر تحت العنوان — بيتغيّر لما القاعدة تبقى فاضية بدل ما نعرض "٠ وظيفة" */
+  protected readonly pageSub = computed(() =>
+    this.list()?.meta.total === 0
+      ? 'الموقع بيعرض الإعلانات اللي بتيجي من المصادر بس — أول ما تنزل وظائف حقيقية هتظهر هنا.'
+      : `${this.totalLabel()} — محدّثة أوتوماتيك من مصادر متعددة.`,
+  );
 
   protected readonly page = computed(() => this.list()?.meta.page ?? 1);
   protected readonly totalPages = computed(() => this.list()?.meta.totalPages ?? 1);
