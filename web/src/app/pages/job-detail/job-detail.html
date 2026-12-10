@@ -68,7 +68,9 @@
       <article class="job-body">
         <section class="block">
           <h2>وصف الوظيفة</h2>
-          @if (paragraphs().length) {
+          @if (descriptionHtml(); as html) {
+            <div class="job-html user-text" dir="auto" [innerHTML]="html"></div>
+          } @else if (paragraphs().length) {
             @for (paragraph of paragraphs(); track $index) {
               <p class="job-paragraph user-text" dir="auto">{{ paragraph }}</p>
             }

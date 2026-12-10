@@ -110,6 +110,8 @@ interface LeverJob {
   text: string;
   hostedUrl: string;
   createdAt?: number;
+  description?: string;
+  additional?: string;
   descriptionPlain?: string;
   additionalPlain?: string;
   lists?: Array<{ text?: string; content?: string }>;
@@ -129,11 +131,22 @@ async function fetchLever(board: AtsBoard): Promise<RawJob[]> {
       .filter(Boolean)
       .join('\n\n')
       .trim();
+
+    // Lever بيرجّع HTML في description و lists[].content — بنجمّعه للعرض
+    const htmlParts = [
+      job.description,
+      ...(job.lists ?? []).map((list) =>
+        [list.text ? `<h3>${list.text}</h3>` : '', list.content ?? ''].filter(Boolean).join(''),
+      ),
+      job.additional,
+    ].filter(Boolean);
+
     return {
       externalId: `lever:${board.token}:${job.id}`,
       title: job.text,
       company: board.company,
       description,
+      descriptionHtml: htmlParts.length ? htmlParts.join('\n') : null,
       url: job.hostedUrl,
       city: place.city,
       country: place.country,
