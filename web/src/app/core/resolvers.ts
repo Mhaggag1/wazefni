@@ -15,7 +15,7 @@ export const jobsResolver: ResolveFn<JobListResponse | null> = (route) => {
   const query = route.queryParamMap;
 
   const params: Record<string, string | number> = {};
-  const passthrough = ['q', 'city', 'type', 'skill', 'sort', 'page', 'salaryMin', 'postedWithin'];
+  const passthrough = ['q', 'city', 'type', 'skill', 'sort', 'page', 'salaryMin', 'postedWithin', 'remoteRegion'];
   for (const key of passthrough) {
     const value = query.get(key);
     if (value) params[key] = value;

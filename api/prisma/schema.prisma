@@ -75,6 +75,8 @@ model Job {
   city           String?
   country        String?
   isRemote       Boolean   @default(false)
+  /// نطاق الريموت للوظائف عن بُعد: worldwide | mena | gulf | emea
+  remoteRegion   String?
   employmentType String? // full-time | part-time | contract | internship | freelance
   seniority      String? // junior | mid | senior | lead
   salaryMin      Int?
@@ -105,6 +107,7 @@ model Job {
   @@unique([sourceId, externalId])
   @@index([fingerprint])
   @@index([city])
+  @@index([remoteRegion])
   @@index([categoryId])
   @@index([score])
   @@index([postedAt])

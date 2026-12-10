@@ -41,6 +41,7 @@ export interface JobCard {
   city: string | null;
   country: string | null;
   isRemote: boolean;
+  remoteRegion: string | null;
   employmentType: string | null;
   seniority: string | null;
   salaryMin: number | null;
@@ -67,6 +68,7 @@ export interface JobDetail {
   city: string | null;
   country: string | null;
   isRemote: boolean;
+  remoteRegion: string | null;
   employmentType: string | null;
   seniority: string | null;
   salaryMin: number | null;
@@ -154,6 +156,7 @@ export interface Stats {
   newToday: number;
   categories: number;
   sources: SourceStatus[];
+  remoteRegions?: Record<string, number>;
 }
 
 export interface ArticleSummary {

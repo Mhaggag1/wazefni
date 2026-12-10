@@ -189,6 +189,71 @@ app-search-bar {
   color: var(--muted);
 }
 
+/* ---------- شريط الريموت ---------- */
+.remote-band {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  padding: var(--s4) var(--s5);
+  background: var(--brand-soft);
+  border: 1px solid #cfe8c6;
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.remote-band:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.remote-band-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand-ink);
+}
+
+.remote-band-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.remote-band-copy strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.remote-band-copy span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.remote-band-cta {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+@media (max-width: 720px) {
+  .remote-band {
+    flex-wrap: wrap;
+  }
+
+  .remote-band-cta {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+}
+
 /* ---------- المقالات ---------- */
 .article-cards {
   display: grid;

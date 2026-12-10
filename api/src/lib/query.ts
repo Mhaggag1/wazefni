@@ -8,6 +8,7 @@ export const jobListQuerySchema = z.object({
   seniority: z.string().trim().max(40).optional(),
   skill: z.string().trim().max(60).optional(),
   remote: z.enum(['true', 'false']).optional(),
+  remoteRegion: z.enum(['worldwide', 'mena', 'gulf', 'emea', 'apac', 'americas']).optional(),
   salaryMin: z.coerce.number().int().min(0).max(10_000_000).optional(),
   postedWithin: z.coerce.number().int().min(1).max(90).optional(),
   sort: z.enum(['relevant', 'latest', 'salary']).default('relevant'),

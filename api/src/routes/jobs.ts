@@ -12,6 +12,7 @@ export const jobCardSelect = {
   city: true,
   country: true,
   isRemote: true,
+  remoteRegion: true,
   employmentType: true,
   seniority: true,
   salaryMin: true,
@@ -47,8 +48,21 @@ jobsRouter.get('/', async (req, res) => {
     return;
   }
 
-  const { q, city, category, type, seniority, skill, remote, salaryMin, postedWithin, sort, page, limit } =
-    parsed.data;
+  const {
+    q,
+    city,
+    category,
+    type,
+    seniority,
+    skill,
+    remote,
+    remoteRegion,
+    salaryMin,
+    postedWithin,
+    sort,
+    page,
+    limit,
+  } = parsed.data;
 
   const filters: Prisma.JobWhereInput[] = [];
 
@@ -66,6 +80,7 @@ jobsRouter.get('/', async (req, res) => {
   if (type) filters.push({ employmentType: type });
   if (seniority) filters.push({ seniority });
   if (remote === 'true') filters.push({ isRemote: true });
+  if (remoteRegion) filters.push({ remoteRegion });
   if (salaryMin) {
     filters.push({
       OR: [{ salaryMax: { gte: salaryMin } }, { salaryMin: { gte: salaryMin } }],

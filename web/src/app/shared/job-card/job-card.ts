@@ -19,9 +19,9 @@ import { JobCard } from '../../core/models';
         <h3 class="job-title">
           <a [routerLink]="['/jobs', job().slug]"><bdi>{{ job().title }}</bdi></a>
         </h3>
-        <span class="job-rate" [class.muted]="!salary()">
-          {{ salary() ?? 'المرتب غير معلن' }}
-        </span>
+        @if (salary(); as rate) {
+          <span class="job-rate">{{ rate }}</span>
+        }
       </div>
 
       <p class="job-line">
@@ -41,7 +41,7 @@ import { JobCard } from '../../core/models';
       @if (job().isRemote || job().category) {
         <p class="job-tags">
           @if (job().isRemote) {
-            <span class="badge badge-primary">عن بُعد</span>
+            <span class="badge badge-primary">{{ remoteLabel() }}</span>
           }
           @if (job().category; as category) {
             <span class="badge">{{ category.name }}</span>
@@ -174,6 +174,20 @@ import { JobCard } from '../../core/models';
 })
 export class JobCardComponent {
   readonly job = input.required<JobCard>();
+
+  /** "عن بُعد" أو "عن بُعد · عالمي" لو الوظيفة مفتوحة لنطاق معروف */
+  protected readonly remoteLabel = computed(() => {
+    const region = this.job().remoteRegion;
+    const labels: Record<string, string> = {
+      worldwide: 'عن بُعد · عالمي',
+      mena: 'عن بُعد · الشرق الأوسط',
+      gulf: 'عن بُعد · الخليج',
+      emea: 'عن بُعد · EMEA',
+      apac: 'عن بُعد · آسيا والمحيط الهادئ',
+      americas: 'عن بُعد · الأمريكتين',
+    };
+    return (region && labels[region]) || 'عن بُعد';
+  });
 
   protected readonly salary = computed(() => salaryLabel(this.job()));
   protected readonly employment = computed(() => employmentLabel(this.job().employmentType));

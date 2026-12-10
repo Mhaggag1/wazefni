@@ -121,6 +121,21 @@
       <span>وظائف عن بُعد فقط</span>
     </label>
 
+    <div class="field">
+      <label class="field-label" for="filter-region">نطاق الريموت</label>
+      <select
+        id="filter-region"
+        class="select"
+        [value]="filters().remoteRegion"
+        (change)="pick('remoteRegion', $any($event.target).value)"
+      >
+        <option value="">كل النطاقات</option>
+        @for (option of remoteRegionOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
     <div class="filter-actions">
       <button class="btn btn-soft btn-sm" type="submit">تطبيق</button>
       <button class="btn-link" type="button" (click)="reset()">مسح الكل</button>

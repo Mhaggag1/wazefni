@@ -51,6 +51,7 @@ export class JobDetailPage {
       city: job.city,
       country: job.country,
       isRemote: job.isRemote,
+      remoteRegion: job.remoteRegion,
       employmentType: job.employmentType,
       seniority: job.seniority,
       salaryMin: job.salaryMin,

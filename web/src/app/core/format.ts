@@ -55,7 +55,8 @@ export function salaryLabel(job: SalaryLike): string | null {
   if (!salaryMin && !salaryMax) return null;
 
   const symbol = currencySymbol(job.currency);
-  const suffix = job.salaryPeriod === 'year' ? 'سنويًا' : 'شهريًا';
+  const suffix =
+    job.salaryPeriod === 'year' ? 'سنويًا' : job.salaryPeriod === 'month' ? 'شهريًا' : '';
   const min = salaryMin ? formatNumber(salaryMin) : null;
   const max = salaryMax ? formatNumber(salaryMax) : null;
 

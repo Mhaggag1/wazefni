@@ -4,12 +4,21 @@ import { slugify } from '../../lib/slug';
 import { normalizeRawJob } from './normalize';
 import { computeJobScore } from './score';
 import { adzunaSource } from './sources/adzuna';
+import { ashbySource, greenhouseSource, leverSource, workableSource } from './sources/ats';
 import { joobleSource } from './sources/jooble';
 import { jsearchSource } from './sources/jsearch';
 import { CATEGORIES, SKILL_NAMES } from './taxonomy';
 import type { JobSource } from './types';
 
-export const ALL_SOURCES: JobSource[] = [adzunaSource, joobleSource, jsearchSource];
+export const ALL_SOURCES: JobSource[] = [
+  adzunaSource,
+  joobleSource,
+  jsearchSource,
+  greenhouseSource,
+  leverSource,
+  ashbySource,
+  workableSource,
+];
 
 export interface SourceRunResult {
   source: string;
@@ -185,6 +194,8 @@ async function persistJob(
         salaryPeriod: sameSourceJob.salaryPeriod ?? job.salaryPeriod,
         city: sameSourceJob.city ?? job.city,
         country: sameSourceJob.country ?? job.country,
+        isRemote: sameSourceJob.isRemote || job.isRemote,
+        remoteRegion: sameSourceJob.remoteRegion ?? job.remoteRegion,
         postedAt: sameSourceJob.postedAt ?? job.postedAt,
         score: Math.max(sameSourceJob.score, score),
         lastSeenAt: new Date(),
@@ -212,6 +223,9 @@ async function persistJob(
         currency: duplicate.currency ?? job.currency,
         salaryPeriod: duplicate.salaryPeriod ?? job.salaryPeriod,
         city: duplicate.city ?? job.city,
+        country: duplicate.country ?? job.country,
+        isRemote: duplicate.isRemote || job.isRemote,
+        remoteRegion: duplicate.remoteRegion ?? job.remoteRegion,
         description:
           job.description.length > duplicate.description.length
             ? job.description
@@ -233,6 +247,7 @@ async function persistJob(
       city: job.city,
       country: job.country,
       isRemote: job.isRemote,
+      remoteRegion: job.remoteRegion,
       employmentType: job.employmentType,
       seniority: job.seniority,
       salaryMin: job.salaryMin,
