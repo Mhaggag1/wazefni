@@ -15,11 +15,10 @@
       <a routerLink="/articles" routerLinkActive="active">المقالات</a>
       <a routerLink="/about" routerLinkActive="active">من نحن</a>
       <a routerLink="/contact" routerLinkActive="active">تواصل معنا</a>
-      <a class="btn btn-primary nav-cta" routerLink="/jobs">تصفح الوظائف</a>
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn-primary btn-sm desktop-cta" routerLink="/jobs">تصفح الوظائف</a>
+      <a class="btn btn-primary btn-sm header-cta" routerLink="/jobs">تصفح الوظائف</a>
       <button
         class="menu-toggle"
         type="button"
@@ -39,7 +38,7 @@
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="container footer-top">
     <div class="footer-brand">
       <a class="brand" routerLink="/">
         <span class="brand-mark" aria-hidden="true">و</span>
@@ -51,15 +50,15 @@
       </p>
     </div>
 
-    <div class="footer-col">
+    <nav class="footer-col" aria-label="اكتشف">
       <h3>اكتشف</h3>
       <a routerLink="/jobs">كل الوظائف</a>
       <a routerLink="/jobs" [queryParams]="{ remote: 'true' }">وظائف عن بُعد</a>
       <a routerLink="/jobs" [queryParams]="{ sort: 'salary' }">أعلى المرتبات</a>
       <a routerLink="/articles">المقالات</a>
-    </div>
+    </nav>
 
-    <div class="footer-col">
+    <nav class="footer-col" aria-label="الموقع">
       <h3>الموقع</h3>
       <a routerLink="/about">من نحن</a>
       <a routerLink="/contact">تواصل معنا</a>
@@ -68,12 +67,12 @@
       <button class="footer-link-btn" type="button" (click)="openCookieSettings()">
         إعدادات الكوكيز
       </button>
-    </div>
+    </nav>
   </div>
 
   <div class="container footer-bottom">
-    <p>© {{ year }} وظّفني. جميع الحقوق محفوظة.</p>
-    <p class="footer-note">
+    <p>© {{ year }} وظّفني</p>
+    <p>
       إعلانات الوظائف مجمّعة من مصادر خارجية — راجع دائمًا الجهة المعلنة قبل التقديم.
     </p>
   </div>

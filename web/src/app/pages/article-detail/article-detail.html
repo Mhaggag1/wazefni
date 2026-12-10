@@ -5,16 +5,16 @@
       <span aria-hidden="true">/</span>
       <a routerLink="/articles">المقالات</a>
       <span aria-hidden="true">/</span>
-      <span class="current">{{ data.title }}</span>
+      <span class="current"><bdi>{{ data.title }}</bdi></span>
     </nav>
 
     <article class="article-shell">
       <header class="article-head">
         @if (data.category) {
-          <span class="badge badge-primary">{{ data.category }}</span>
+          <span class="badge">{{ data.category }}</span>
         }
-        <h1>{{ data.title }}</h1>
-        <p class="article-excerpt">{{ data.excerpt }}</p>
+        <h1><bdi>{{ data.title }}</bdi></h1>
+        <p class="article-excerpt" dir="auto">{{ data.excerpt }}</p>
         <div class="article-meta">
           <span>{{ published() }}</span>
           <span aria-hidden="true">·</span>
@@ -26,7 +26,7 @@
 
       <app-ad-slot placement="article" />
 
-      <div class="article-cta card">
+      <div class="article-cta">
         <div>
           <h2>دوّر على وظيفة تناسبك؟</h2>
           <p>آلاف الإعلانات المجمّعة من مصادر متعددة في مكان واحد.</p>

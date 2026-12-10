@@ -8,7 +8,7 @@ import { SeoService } from '../../core/seo.service';
   imports: [RouterLink],
   template: `
     <section class="container not-found">
-      <span class="code" aria-hidden="true">404</span>
+      <span class="code">404</span>
       <h1>الصفحة مش موجودة</h1>
       <p>يمكن الرابط غلط أو الصفحة اتشالت. جرّب تبدأ من هنا:</p>
       <div class="actions">
@@ -20,32 +20,35 @@ import { SeoService } from '../../core/seo.service';
   styles: `
     .not-found {
       text-align: center;
-      padding-block: clamp(3rem, 8vw, 6rem);
+      padding-block: clamp(3.5rem, 9vw, 6.5rem);
     }
 
     .code {
       display: block;
-      font-size: clamp(4rem, 12vw, 7rem);
-      font-weight: 800;
-      line-height: 1;
-      color: var(--primary-soft);
-      letter-spacing: -0.04em;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      color: var(--faint);
+      margin-bottom: var(--s3);
     }
 
     h1 {
-      font-size: clamp(1.4rem, 3vw, 2rem);
-      margin: 0.5rem 0;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      font-weight: 600;
+      margin: 0 0 0.6rem;
     }
 
     p {
       color: var(--muted);
-      margin-bottom: 1.5rem;
+      font-size: 0.9375rem;
+      margin: 0 auto var(--s5);
+      max-width: 46ch;
     }
 
     .actions {
       display: flex;
       justify-content: center;
-      gap: 0.6rem;
+      gap: 8px;
       flex-wrap: wrap;
     }
   `,
