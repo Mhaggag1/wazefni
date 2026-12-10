@@ -5,6 +5,13 @@ function num(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function list(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 const databaseUrl = process.env.DATABASE_URL?.trim() || 'file:./dev.db';
 
 // Prisma يحل مسار SQLite نسبةً لمجلد prisma/ — نوحّده هنا
@@ -59,9 +66,19 @@ export const env = {
   jsearch: {
     rapidApiKey: process.env.RAPIDAPI_KEY ?? '',
     host: process.env.RAPIDAPI_HOST ?? 'jsearch.p.rapidapi.com',
-    query: process.env.JSEARCH_QUERY ?? 'software developer in Egypt',
-    country: process.env.JSEARCH_COUNTRY ?? 'eg',
-    pages: num(process.env.JSEARCH_PAGES, 2),
+    // المصفوفة (دور × دولة) في config/jsearch.json — دي مسارات وتجاوزات اختيارية
+    configFile: process.env.JSEARCH_CONFIG_FILE ?? '',
+    stateFile: process.env.JSEARCH_STATE_FILE ?? '',
+    // تجاوز الأدوار/الدول من غير ما تلمس الملف: قيم مفصولة بفاصلة
+    roles: list(process.env.JSEARCH_ROLES),
+    countries: list(process.env.JSEARCH_COUNTRIES).map((code) => code.toLowerCase()),
+    pages: num(process.env.JSEARCH_PAGES, 1),
+    datePosted: process.env.JSEARCH_DATE_POSTED ?? 'month',
+    // فاصل بين الطلبات + حدود الكوتة (الطلبات) لكل تشغيل/يوم/شهر
+    minIntervalMs: num(process.env.JSEARCH_MIN_INTERVAL_MS, 1200),
+    maxRequestsPerRun: num(process.env.JSEARCH_MAX_REQUESTS_PER_RUN, 15),
+    dailyBudget: num(process.env.JSEARCH_DAILY_BUDGET, 30),
+    monthlyBudget: num(process.env.JSEARCH_MONTHLY_BUDGET, 200),
   },
 };
 
