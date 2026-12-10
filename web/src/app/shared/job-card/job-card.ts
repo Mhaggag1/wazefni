@@ -14,92 +14,123 @@ import { JobCard } from '../../core/models';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="job-row">
-      <div class="job-main">
+    <article class="job-card">
+      <div class="job-top">
         <h3 class="job-title">
           <a [routerLink]="['/jobs', job().slug]"><bdi>{{ job().title }}</bdi></a>
         </h3>
-
-        <p class="job-line">
-          <span class="job-company"><bdi>{{ job().company.name }}</bdi></span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span>{{ location() }}</span>
-          @if (employment()) {
-            <span class="sep" aria-hidden="true">·</span>
-            <span>{{ employment() }}</span>
-          }
-          @if (seniority()) {
-            <span class="sep" aria-hidden="true">·</span>
-            <span>{{ seniority() }}</span>
-          }
-        </p>
-
-        @if (job().isRemote || job().category) {
-          <p class="job-tags">
-            @if (job().isRemote) {
-              <span class="badge badge-accent">عن بُعد</span>
-            }
-            @if (job().category; as category) {
-              <span class="badge">{{ category.name }}</span>
-            }
-          </p>
-        }
-      </div>
-
-      <div class="job-side">
-        <span class="job-salary" [class.muted]="!salary()">
+        <span class="job-rate" [class.muted]="!salary()">
           {{ salary() ?? 'المرتب غير معلن' }}
         </span>
+      </div>
+
+      <p class="job-line">
+        <span class="job-company"><bdi>{{ job().company.name }}</bdi></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>{{ location() }}</span>
+        @if (employment()) {
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ employment() }}</span>
+        }
+        @if (seniority()) {
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ seniority() }}</span>
+        }
+      </p>
+
+      @if (job().isRemote || job().category) {
+        <p class="job-tags">
+          @if (job().isRemote) {
+            <span class="badge badge-primary">عن بُعد</span>
+          }
+          @if (job().category; as category) {
+            <span class="badge">{{ category.name }}</span>
+          }
+        </p>
+      }
+
+      <div class="job-foot">
         <span class="job-date">{{ posted() }}</span>
+        <a class="job-more" [routerLink]="['/jobs', job().slug]">التفاصيل ←</a>
       </div>
     </article>
   `,
   styles: `
-    .job-row {
+    .job-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: var(--s4) var(--s5);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-xs);
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+    }
+
+    .job-card:hover {
+      border-color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .job-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: var(--s5);
-      padding: var(--s4) var(--s5);
-      transition: background-color 0.12s ease;
-    }
-
-    .job-row:hover {
-      background: var(--surface-2);
-    }
-
-    .job-main {
-      min-width: 0;
+      gap: var(--s4);
     }
 
     .job-title {
       margin: 0;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      line-height: 1.55;
-      letter-spacing: -0.005em;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.45;
+      min-width: 0;
+    }
+
+    .job-title a {
+      color: var(--ink);
     }
 
     .job-title a:hover {
-      color: var(--brand);
+      color: var(--brand-ink);
       text-decoration: underline;
       text-underline-offset: 3px;
-      text-decoration-color: var(--line-strong);
+    }
+
+    .job-rate {
+      flex: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--brand-ink);
+      background: var(--brand-soft);
+      border-radius: var(--radius-pill);
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .job-rate.muted {
+      background: var(--surface-2);
+      color: var(--faint);
+      font-weight: 500;
     }
 
     .job-line {
-      margin: 3px 0 0;
+      margin: 0;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       font-size: 0.8125rem;
       color: var(--muted);
     }
 
     .job-company {
       color: var(--ink-2);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .sep {
@@ -110,48 +141,34 @@ import { JobCard } from '../../core/models';
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 8px 0 0;
+      margin: 0;
     }
 
-    .job-side {
+    .job-foot {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-      flex: none;
-      text-align: end;
-    }
-
-    .job-salary {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    .job-salary.muted {
-      font-weight: 400;
-      color: var(--faint);
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s3);
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
     }
 
     .job-date {
       font-size: 0.75rem;
       color: var(--faint);
+    }
+
+    .job-more {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--brand-ink);
       white-space: nowrap;
     }
 
-    @media (max-width: 620px) {
-      .job-row {
-        flex-direction: column;
-        gap: 6px;
-        padding: var(--s3) var(--s4);
-      }
-
-      .job-side {
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-      }
+    .job-more:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
   `,
 })

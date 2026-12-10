@@ -44,11 +44,11 @@ export class HomePage implements OnInit {
     });
   }
 
-  protected search(query: string): void {
-    if (!query) {
-      void this.router.navigate(['/jobs']);
-      return;
-    }
-    void this.router.navigate(['/jobs'], { queryParams: { q: query } });
+  protected search(event: { q: string; city: string }): void {
+    const queryParams: Record<string, string> = {};
+    if (event.q) queryParams['q'] = event.q;
+    if (event.city) queryParams['city'] = event.city;
+
+    void this.router.navigate(['/jobs'], { queryParams });
   }
 }
