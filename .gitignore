@@ -16,6 +16,9 @@ out-tsc/
 *.db-journal
 prisma/*.db
 
+# jsearch usage state
+.cache/
+
 # logs
 npm-debug.log*
 *.log

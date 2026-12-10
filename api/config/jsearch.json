@@ -1,0 +1,16 @@
+{
+  "//": "مصفوفة استعلامات JSearch: كل دور (role) بيتكرر على كل دولة. عدّل هنا من غير كود. لو عايز تختبر دور جديد، ضيفه وبس — الترتيب هنا هو ترتيب التنفيذ.",
+  "datePosted": "month",
+  "roles": [
+    { "key": "software", "query": "software developer" },
+    { "key": "accounting", "query": "accountant" },
+    { "key": "sales", "query": "sales representative" }
+  ],
+  "countries": [
+    { "code": "eg", "name": "Egypt", "label": "مصر" },
+    { "code": "sa", "name": "Saudi Arabia", "label": "السعودية" },
+    { "code": "ae", "name": "United Arab Emirates", "label": "الإمارات" },
+    { "code": "kw", "name": "Kuwait", "label": "الكويت" },
+    { "code": "qa", "name": "Qatar", "label": "قطر" }
+  ]
+}

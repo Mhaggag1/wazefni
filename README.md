@@ -41,6 +41,7 @@ npm run dev:web
 | `npm run dev:web` | تشغيل Angular |
 | `npm run ingest` | سحب يدوي من كل المصادر المتاحة |
 | `npm run ingest -- --source=jooble` | سحب من مصدر واحد |
+| `npm run jsearch:plan` | يعرض استعلامات JSearch اللي هتتبعت (dry run، من غير طلبات) |
 | `npm run smoke` | فحص سريع لكل endpoints الـ API (الخادم لازم يكون شغال) |
 | `npm --prefix api run db:studio` | Prisma Studio (تصفح الداتا) |
 | `npm run build` | build للـ API والواجهة |
@@ -133,7 +134,7 @@ fingerprint = sha1(normalizeText(title) + "|" + normalizeText(company) + "|" + n
 |---|---|---|
 | Demo | — | ١٥ وظيفة تجريبية (شغال دايمًا) |
 | Jooble | `JOOBLE_API_KEY` + مفاتيح إقليمية | مصر والخليج |
-| JSearch | `RAPIDAPI_KEY` | مصر والخليج (بيانات مرتبات) |
+| JSearch | `RAPIDAPI_KEY` | مصر والخليج (بيانات مرتبات) — مصفوفة أدوار × دول |
 | Adzuna | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | عالمي (مش مصر) |
 
 **مهم بخصوص Jooble:** المفتاح مربوط بالدومين اللي طلبته منه. مفتاح `jooble.org` العالمي بيجيب نتائج محدودة جدًا للخليج، ولمصر/الخليج لازم مفاتيح من المواقع الإقليمية:
@@ -144,6 +145,37 @@ fingerprint = sha1(normalizeText(title) + "|" + normalizeText(company) + "|" + n
 - الكويت / قطر / البحرين: `kw` / `qa` / `bh` على نفس النمط
 
 وحطها في `.env`: `JOOBLE_EG_KEY` و`JOOBLE_SA_KEY` و`JOOBLE_AE_KEY` ... إلخ. الكود بيلف على كل مفتاح متاح على دومينه الصح، وبيتجاهل أي مفتاح فاضي.
+
+---
+
+### مصفوفة JSearch (دور × دولة)
+
+JSearch بياخد استعلام واحد في الطلب، فبدل ما تسحب مصر بس، المصفوفة بتلف على **أدوار × دول**:
+
+```
+api/config/jsearch.json
+├─ roles:     software developer | accountant | sales representative
+└─ countries: eg | sa | ae | kw | qa
+```
+
+- تعديل المصفوفة من غير كود: عدّل الملف (أو استخدم `JSEARCH_ROLES` / `JSEARCH_COUNTRIES` في `.env`).
+- كل تشغيل بياخد **شريحة** بحد أقصى `JSEARCH_MAX_REQUESTS_PER_RUN` طلب، وبيلف على المصفوفة
+  (rotation) فالاستعلامات كلها بتتغطى مع الوقت، وكل شريحة فيها الخمس دول.
+- الكوتة محسوبة: `JSEARCH_DAILY_BUDGET` و`JSEARCH_MONTHLY_BUDGET` بعدد الطلبات، وبتتسجّل في
+  `api/.cache/jsearch-usage.json` فإعادة تشغيل السيرفر مش بتضيّع الحساب. لو الكوتة خلصت،
+  السحب بيتخطى بهدوء وبيتسجل السبب.
+- فاصل `JSEARCH_MIN_INTERVAL_MS` بين كل طلب والتاني (افتراضيًا ١٢٠٠ms).
+- لو رجع **429** (تعدّينا الحد) أو **403** (مفتاح/باقة)، السحب بيوقف فورًا وبيسجّل الخطأ في
+  `Source.lastError` بدل ما يفضل يضرب السيرفر.
+
+قبل ما تشغّل بالمفتاح، شوف اللي هيتبعت بالظبط:
+
+```bash
+npm run jsearch:plan            # شريحة التشغيل الجاي
+npm run jsearch:plan -- --all   # المصفوفة كاملة
+```
+
+`npm run jsearch:plan` مش بيستهلك أي طلب من الكوتة.
 
 ---
 
