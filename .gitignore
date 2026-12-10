@@ -29,3 +29,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# مولّد أوتوماتيك من schema.prisma وقت البيلد
+api/prisma/schema.postgres.prisma
