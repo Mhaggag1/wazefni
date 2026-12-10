@@ -65,7 +65,7 @@ import { JobCard } from '../../core/models';
     }
 
     .job-row:hover {
-      background: #fcfcfa;
+      background: var(--surface-2);
     }
 
     .job-main {

@@ -16,6 +16,7 @@ export interface PageSeo {
 const SITE_NAME = 'وظّفني';
 const JSON_LD_ID = 'wazefni-jsonld';
 const CANONICAL_ID = 'wazefni-canonical';
+const OG_IMAGE = '/brand/og-image.png';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -37,7 +38,15 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: seo.description });
     this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
     this.meta.updateTag({ property: 'og:type', content: seo.type === 'article' ? 'article' : 'website' });
-    this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+    this.meta.updateTag({ property: 'og:image', content: `${environment.siteUrl}${OG_IMAGE}` });
+    this.meta.updateTag({ property: 'og:image:width', content: '1200' });
+    this.meta.updateTag({ property: 'og:image:height', content: '630' });
+    this.meta.updateTag({ name: 'twitter:image', content: `${environment.siteUrl}${OG_IMAGE}` });
+    this.meta.updateTag({
+      property: 'og:image:alt',
+      content: 'وظّفني — وظائف مصر والخليج في مكان واحد',
+    });
 
     const path = seo.path ?? this.currentPath();
     const canonicalUrl = `${environment.siteUrl}${path}`;

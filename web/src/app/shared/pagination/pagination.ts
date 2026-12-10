@@ -89,7 +89,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
     .page-num.current {
       background: var(--ink);
       border-color: var(--ink);
-      color: #fff;
+      color: var(--dark-ink);
     }
 
     .page-gap {

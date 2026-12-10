@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal } fro
           aria-label="ابحث عن وظيفة"
         />
       </label>
-      <button class="btn btn-primary search-btn" type="submit">ابحث</button>
+      <button class="btn btn-accent search-btn" type="submit">ابحث</button>
     </form>
   `,
   styles: `
@@ -41,7 +41,7 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal } fro
 
     .search:focus-within {
       border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(14, 91, 69, 0.1);
+      box-shadow: var(--focus-ring);
     }
 
     .search-field {

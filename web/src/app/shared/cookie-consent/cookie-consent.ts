@@ -42,9 +42,9 @@ import { ConsentService } from '../../core/consent.service';
       inset-inline: 0;
       bottom: 0;
       z-index: 90;
-      background: #0f1714;
-      color: #d7e2dc;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--dark);
+      color: var(--dark-muted);
+      border-top: 1px solid var(--dark-line);
       box-shadow: 0 -12px 30px -20px rgba(0, 0, 0, 0.6);
     }
 
@@ -65,7 +65,7 @@ import { ConsentService } from '../../core/consent.service';
     }
 
     a {
-      color: #8fd8bf;
+      color: var(--accent);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -79,8 +79,8 @@ import { ConsentService } from '../../core/consent.service';
 
     .cookie-actions .btn-ghost {
       background: transparent;
-      border-color: rgba(255, 255, 255, 0.25);
-      color: #d7e2dc;
+      border-color: var(--dark-line);
+      color: var(--dark-ink);
     }
 
     @media (max-width: 620px) {

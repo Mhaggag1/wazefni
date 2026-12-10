@@ -1,36 +1,52 @@
 /* ============================================================
-   وظّفني — نظام التصميم
-   خط واحد للعربي والإنجليزي، حدود رفيعة، مسافات منتظمة،
-   وألوان هادئة: أخضر داكن للهوية وذهبي محايد للتنبيه فقط.
+   وظّفني — نظام التصميم: اتجاه «مَسار»
+   أسود وأصفر، زوايا قائمة، حدود واضحة، وخطوط لافتات.
+   كل لون ومقاس في الملف ده بس — مفيش قيمة ثابتة برّاه.
    ============================================================ */
 
 :root {
   /* سطح وأحبار */
-  --bg: #fafaf7;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f4f5f1;
-  --ink: #101a16;
-  --ink-2: #2b3a34;
-  --muted: #5c6b64;
-  --faint: #8b9891;
-  --line: #e4e7e2;
-  --line-strong: #cdd4ce;
+  --surface-2: #f4f4f0;
+  --ink: #111111;
+  --ink-2: #333330;
+  --muted: #6b6b64;
+  --faint: #8c8c85;
+  --line: #deded6;
+  --line-strong: #9c9c93;
 
   /* هوية */
-  --brand: #0e5b45;
-  --brand-ink: #0a4534;
-  --brand-soft: #edf3ef;
-  --accent: #a97a24;
-  --accent-soft: #faf3e3;
-  --danger: #a52a1c;
+  --brand: #111111;
+  --brand-ink: #000000;
+  --brand-soft: #f4f4f0;
+  --accent: #ffc83d;
+  --accent-hover: #ffd35e;
+  --accent-ink: #111111;
+  --accent-soft: #fff3cf;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --danger-line: #f0c6c1;
 
-  /* قياسات */
-  --radius: 10px;
-  --radius-sm: 6px;
+  /* أسطح داكنة: الهيدر والفوتر */
+  --dark: #111111;
+  --dark-2: #1c1c1a;
+  --dark-ink: #ffffff;
+  --dark-muted: #a8a8a0;
+  --dark-faint: #8c8c85;
+  --dark-line: #2e2e2a;
+
+  /* قياسات: زوايا قائمة وظل صريح بدل الظل الناعم */
+  --radius: 0px;
+  --radius-sm: 0px;
   --container: 1140px;
-  --shadow-pop: 0 12px 28px -18px rgba(16, 26, 22, 0.45);
+  --shadow-pop: 6px 6px 0 rgba(17, 17, 17, 0.92);
+  --focus-ring: 0 0 0 3px rgba(255, 200, 61, 0.55);
 
-  --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  /* خطوط: Space Grotesk للاتيني، Plex للعربي، Alexandria للعناوين */
+  --font: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Alexandria', 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
 
   /* سلّم المسافات */
   --s1: 4px;
@@ -71,11 +87,18 @@ h2,
 h3,
 h4 {
   margin: 0 0 var(--s2);
-  line-height: 1.35;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  line-height: 1.32;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-weight: 900;
+  letter-spacing: -0.015em;
 }
 
 p {
@@ -98,14 +121,13 @@ button {
 }
 
 ::selection {
-  background: #d9e8e1;
-  color: var(--brand-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 3px;
 }
 
 /* ---------- Layout ---------- */
@@ -186,8 +208,9 @@ button {
   top: -100px;
   z-index: 100;
   padding: 0.6rem 1rem;
-  background: var(--brand);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   font-weight: 600;
   font-size: 0.875rem;
@@ -224,11 +247,25 @@ button {
 
 .btn-primary {
   background: var(--brand);
-  color: #fff;
+  color: var(--dark-ink);
+  font-weight: 700;
 }
 
 .btn-primary:hover {
   background: var(--brand-ink);
+}
+
+/* الزر الأصفر: إجراء واحد بارز في الشاشة، زي لافتة */
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .btn-ghost {
@@ -248,7 +285,7 @@ button {
 }
 
 .btn-soft:hover {
-  background: #e2ece7;
+  background: var(--surface-2);
 }
 
 .btn-block {
@@ -312,13 +349,13 @@ button {
 .input:focus,
 .select:focus {
   outline: none;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(14, 91, 69, 0.1);
+  border-color: var(--ink);
+  box-shadow: var(--focus-ring);
 }
 
 .select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%235c6b64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23111111' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: left 0.65rem center;
   padding-inline-start: 1.9rem;
@@ -345,8 +382,9 @@ button {
 }
 
 .badge-accent {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
 .badge-outline {
@@ -559,20 +597,23 @@ button {
   padding: 0.75rem 0.9rem;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
-  color: #7a5413;
-  border: 1px solid #f0e0bf;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
   font-size: 0.875rem;
 }
 
 .alert-success {
   background: var(--brand-soft);
-  border-color: #cfe3d8;
-  color: var(--brand-ink);
+  border-color: var(--line-strong);
+  border-inline-start-color: var(--ink);
+  color: var(--ink);
 }
 
 .alert-danger {
-  background: #fcf0ee;
-  border-color: #f2d4cf;
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  border-inline-start-color: var(--danger);
   color: var(--danger);
 }
 
