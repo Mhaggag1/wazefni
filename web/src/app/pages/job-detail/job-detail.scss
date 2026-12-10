@@ -200,6 +200,16 @@
   margin: 0 0 var(--s3);
 }
 
+.save-btn {
+  margin-top: var(--s3);
+}
+
+.applied-btn {
+  display: block;
+  margin: var(--s3) auto 0;
+  text-align: center;
+}
+
 .apply-facts {
   list-style: none;
   margin: var(--s4) 0 0;

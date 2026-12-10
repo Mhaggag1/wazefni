@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { env } from './env';
 import { adminRouter } from './routes/admin';
 import { articlesRouter } from './routes/articles';
+import { engageRouter } from './routes/engage';
 import { jobsRouter } from './routes/jobs';
 import { metaRouter } from './routes/meta';
 import { seoRouter } from './routes/seo';
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/jobs', jobsRouter);
   app.use('/api/articles', articlesRouter);
   app.use('/api', metaRouter);
+  app.use('/api', engageRouter);
   app.use('/api/admin', adminRouter);
 
   // robots.txt + sitemap.xml على الجذر

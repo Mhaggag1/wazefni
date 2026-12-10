@@ -108,6 +108,12 @@
           >
             قدّم الآن
           </a>
+          <button class="btn btn-ghost btn-block save-btn" type="button" (click)="toggleSave()">
+            {{ saved() ? 'محفوظة — شيلها' : 'احفظ الوظيفة' }}
+          </button>
+          <button class="btn-link applied-btn" type="button" (click)="toggleApplied()">
+            {{ applied() ? 'مسجّلة: قدّمت عليها' : 'قدّمت عليها؟ سجّلها' }}
+          </button>
           <ul class="apply-facts">
             <li><span>نُشرت</span><strong>{{ posted() }}</strong></li>
             <li><span>المشاهدات</span><strong>{{ formatNumber(data.views) }}</strong></li>

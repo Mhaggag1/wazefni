@@ -5,7 +5,7 @@ import { jobListQuerySchema, paginateMeta } from '../lib/query';
 
 export const jobsRouter = Router();
 
-const jobCardSelect = {
+export const jobCardSelect = {
   id: true,
   slug: true,
   title: true,
@@ -47,7 +47,7 @@ jobsRouter.get('/', async (req, res) => {
     return;
   }
 
-  const { q, city, category, type, skill, remote, salaryMin, postedWithin, sort, page, limit } =
+  const { q, city, category, type, seniority, skill, remote, salaryMin, postedWithin, sort, page, limit } =
     parsed.data;
 
   const filters: Prisma.JobWhereInput[] = [];
@@ -64,6 +64,7 @@ jobsRouter.get('/', async (req, res) => {
   if (city) filters.push({ city: { contains: city } });
   if (category) filters.push({ category: { slug: category } });
   if (type) filters.push({ employmentType: type });
+  if (seniority) filters.push({ seniority });
   if (remote === 'true') filters.push({ isRemote: true });
   if (salaryMin) {
     filters.push({

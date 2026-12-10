@@ -7,6 +7,9 @@ import {
   ArticleSummary,
   Category,
   CityCount,
+  CityPage,
+  CompanyPage,
+  CompanySummary,
   JobCard,
   JobDetail,
   JobListResponse,
@@ -57,6 +60,36 @@ export class ApiService {
   getCities(): Observable<CityCount[]> {
     return this.http
       .get<{ data: CityCount[] }>(`${this.base}/cities`)
+      .pipe(map((response) => response.data));
+  }
+
+  getCity(slug: string): Observable<CityPage> {
+    return this.http
+      .get<{ data: CityPage }>(`${this.base}/cities/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => response.data));
+  }
+
+  getCompanies(): Observable<CompanySummary[]> {
+    return this.http
+      .get<{ data: CompanySummary[] }>(`${this.base}/companies`)
+      .pipe(map((response) => response.data));
+  }
+
+  getCompany(slug: string): Observable<CompanyPage> {
+    return this.http
+      .get<{ data: CompanyPage }>(`${this.base}/companies/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => response.data));
+  }
+
+  createAlert(payload: Record<string, unknown>): Observable<{ id: string }> {
+    return this.http
+      .post<{ data: { id: string } }>(`${this.base}/alerts`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  createSubmission(payload: Record<string, unknown>): Observable<{ id: string }> {
+    return this.http
+      .post<{ data: { id: string } }>(`${this.base}/submissions`, payload)
       .pipe(map((response) => response.data));
   }
 

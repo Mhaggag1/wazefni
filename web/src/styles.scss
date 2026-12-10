@@ -564,6 +564,12 @@ button {
   font-size: 0.875rem;
 }
 
+.alert-success {
+  background: var(--brand-soft);
+  border-color: #cfe3d8;
+  color: var(--brand-ink);
+}
+
 .alert-danger {
   background: #fcf0ee;
   border-color: #f2d4cf;

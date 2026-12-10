@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { env } from '../env';
 import { prisma } from '../db';
+import { toCitySlug } from '../lib/city-slug';
+import { NICHE_PAGES } from '../lib/niches';
 
 export const seoRouter = Router();
 
@@ -15,7 +17,7 @@ function escapeXml(value: string): string {
 
 /** GET /sitemap.xml — ديناميكي: كل وظيفة/تصنيف/مقال */
 seoRouter.get('/sitemap.xml', async (_req, res) => {
-  const [jobs, categories, articles] = await Promise.all([
+  const [jobs, categories, articles, cityRows, companies] = await Promise.all([
     prisma.job.findMany({
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
@@ -23,6 +25,18 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     }),
     prisma.category.findMany({ select: { slug: true } }),
     prisma.article.findMany({ select: { slug: true, publishedAt: true } }),
+    prisma.job.groupBy({
+      by: ['city'],
+      where: { city: { not: null } },
+      _count: { _all: true },
+      orderBy: { _count: { city: 'desc' } },
+      take: 40,
+    }),
+    prisma.company.findMany({
+      where: { jobs: { some: {} } },
+      select: { slug: true },
+      take: 200,
+    }),
   ]);
 
   const base = env.siteUrl;
@@ -30,6 +44,11 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${base}/jobs`, changefreq: 'hourly', priority: '0.9' },
     { loc: `${base}/articles`, changefreq: 'weekly', priority: '0.6' },
+    { loc: `${base}/cities`, changefreq: 'daily', priority: '0.7' },
+    { loc: `${base}/companies`, changefreq: 'daily', priority: '0.7' },
+    { loc: `${base}/alerts`, changefreq: 'monthly', priority: '0.5' },
+    { loc: `${base}/post-a-job`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${base}/how-we-collect`, changefreq: 'monthly', priority: '0.4' },
     { loc: `${base}/about`, changefreq: 'monthly', priority: '0.3' },
     { loc: `${base}/privacy`, changefreq: 'yearly', priority: '0.2' },
     { loc: `${base}/contact`, changefreq: 'yearly', priority: '0.3' },
@@ -37,6 +56,23 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
       loc: `${base}/category/${category.slug}`,
       changefreq: 'daily',
       priority: '0.8',
+    })),
+    ...NICHE_PAGES.map((niche) => ({
+      loc: `${base}/niche/${niche.slug}`,
+      changefreq: 'daily',
+      priority: '0.8',
+    })),
+    ...cityRows
+      .filter((row) => row.city && row.city.trim().length > 1)
+      .map((row) => ({
+        loc: `${base}/city/${toCitySlug(row.city as string)}`,
+        changefreq: 'daily',
+        priority: '0.8',
+      })),
+    ...companies.map((company) => ({
+      loc: `${base}/company/${company.slug}`,
+      changefreq: 'daily',
+      priority: '0.6',
     })),
     ...jobs.map((job) => ({
       loc: `${base}/jobs/${job.slug}`,
