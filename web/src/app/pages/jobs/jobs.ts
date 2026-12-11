@@ -56,6 +56,7 @@ const POSTED_OPTIONS = [
   { value: '1', label: 'آخر ٢٤ ساعة' },
   { value: '3', label: 'آخر ٣ أيام' },
   { value: '7', label: 'آخر أسبوع' },
+  { value: '14', label: 'آخر أسبوعين' },
   { value: '30', label: 'آخر شهر' },
 ];
 

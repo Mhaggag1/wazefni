@@ -10,6 +10,7 @@ import {
   Category,
   CityCount,
   CityPage,
+  ComboPage,
   CompanyPage,
   CompanySummary,
   JobCard,
@@ -80,6 +81,15 @@ export class ApiService {
   getCity(slug: string): Observable<CityPage> {
     return this.http
       .get<{ data: CityPage }>(`${this.base}/cities/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => response.data));
+  }
+
+  /** صفحة تخصص×مدينة — الأجزاء العربية من المسار زي ما هي */
+  getCombo(specialty: string, city: string): Observable<ComboPage> {
+    return this.http
+      .get<{ data: ComboPage }>(
+        `${this.base}/combos/${encodeURIComponent(specialty)}/${encodeURIComponent(city)}`,
+      )
       .pipe(map((response) => response.data));
   }
 

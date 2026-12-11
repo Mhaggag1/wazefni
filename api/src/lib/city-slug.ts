@@ -4,6 +4,11 @@
  */
 const CITY_SLUGS: Record<string, string> = {
   القاهرة: 'cairo',
+  'القاهرة الجديدة': 'new-cairo',
+  'مدينة نصر': 'nasr-city',
+  'الشيخ زايد': 'sheikh-zayed',
+  'السادس من أكتوبر': '6th-of-october',
+  'مدينة الكويت': 'kuwait-city',
   الجيزة: 'giza',
   الإسكندرية: 'alexandria',
   الاسكندرية: 'alexandria',
@@ -30,7 +35,6 @@ const CITY_SLUGS: Record<string, string> = {
   'شبين الكوم': 'shebin-el-kom',
   العاشر_من_رمضان: '10th-of-ramadan',
   'العاشر من رمضان': '10th-of-ramadan',
-  'مدينة نصر': 'nasr-city',
   المعادي: 'maadi',
   الرياض: 'riyadh',
   جدة: 'jeddah',
@@ -61,6 +65,11 @@ const CITY_SLUGS: Record<string, string> = {
   الدار_البيضاء: 'casablanca',
   'الدار البيضاء': 'casablanca',
 };
+
+/** هل المدينة معروفة في قاموس مدن مصر والخليج؟ */
+export function isKnownCity(name: string): boolean {
+  return Object.prototype.hasOwnProperty.call(CITY_SLUGS, name.trim());
+}
 
 export function toCitySlug(name: string): string {
   const trimmed = name.trim();

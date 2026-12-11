@@ -112,6 +112,26 @@ export interface CitySibling {
   jobsCount: number;
 }
 
+export interface ComboLink {
+  specialty: CategoryRef;
+  /** جزء المسار العربي للتخصص (من غير ترميز) */
+  specialtyPath: string;
+  /** جزء المسار العربي للمدينة (من غير ترميز) */
+  cityPath: string;
+  /** المسار الكامل مُرمّز، مثال: /وظائف/%D9%85%D8%AD.../%D8%A7%D9%84... */
+  path: string;
+  city: string;
+  jobsCount: number;
+}
+
+export interface CitySpecialty {
+  specialty: CategoryRef;
+  specialtyPath: string;
+  cityPath: string;
+  path: string;
+  jobsCount: number;
+}
+
 export interface CityPage {
   city: string;
   slug: string;
@@ -120,6 +140,18 @@ export interface CityPage {
   remoteCount: number;
   jobs: JobCard[];
   siblings: CitySibling[];
+  specialties: CitySpecialty[];
+}
+
+/** صفحة تخصص×مدينة */
+export interface ComboPage {
+  specialty: CategoryRef;
+  city: string;
+  citySlug: string;
+  jobsCount: number;
+  jobs: JobCard[];
+  sameCity: ComboLink[];
+  sameSpecialty: ComboLink[];
 }
 
 export interface CompanySummary {

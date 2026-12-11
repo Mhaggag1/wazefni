@@ -120,6 +120,23 @@ export class JobDetailPage {
 
   protected readonly initial = computed(() => this.job()?.company.name.trim().charAt(0) ?? 'و');
 
+  /** رابط الوظيفة الكامل — بيستخدم في المشاركة وفي بيانات المشاركة */
+  protected readonly jobUrl = computed(() => {
+    const job = this.job();
+    return job ? `${this.seo.siteUrl}/jobs/${job.slug}` : '';
+  });
+
+  /**
+   * مشاركة واتساب. في مصر الوظايف بتنتشر على واتساب قبل أي حاجة، فالرابط
+   * بيتبعت بالعنوان والشركة واللينك مرة واحدة بدل ما المستخدم ينسخهم.
+   */
+  protected readonly whatsappShare = computed(() => {
+    const job = this.job();
+    if (!job) return '';
+    const text = `${job.title} في ${job.company.name}\n${this.jobUrl()}`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  });
+
   constructor() {
     const setStatus = responseStatusSetter();
 
@@ -149,6 +166,9 @@ export class JobDetailPage {
         path: `/jobs/${job.slug}`,
         type: 'job',
         jsonLd: buildJobPosting(job, this.seo.siteUrl),
+        // كارت مشاركة خاص بالوظيفة (العنوان والشركة والمكان) بدل صورة الموقع العامة
+        image: `/api/og/job/${encodeURIComponent(job.slug)}.png`,
+        imageAlt: `${job.title} في ${job.company.name}`,
       });
     });
   }

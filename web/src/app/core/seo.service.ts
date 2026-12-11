@@ -12,6 +12,9 @@ export interface PageSeo {
   noindex?: boolean;
   type?: 'website' | 'article' | 'job';
   jsonLd?: Record<string, unknown> | null;
+  /** صورة المشاركة — مسار نسبي أو رابط كامل. الافتراضي صورة الموقع العامة. */
+  image?: string;
+  imageAlt?: string;
 }
 
 const SITE_NAME = 'وظّفني';
@@ -48,7 +51,12 @@ export class SeoService {
     const description = seo.description || SITE_DESCRIPTION;
     const path = seo.path ?? this.currentPath();
     const canonicalUrl = `${this.base}${path}`;
-    const imageUrl = `${this.base}${OG_IMAGE}`;
+    const imageUrl = seo.image
+      ? seo.image.startsWith('http')
+        ? seo.image
+        : `${this.base}${seo.image}`
+      : `${this.base}${OG_IMAGE}`;
+    const imageAlt = seo.imageAlt ?? 'وظّفني — وظائف مصر والخليج في مكان واحد';
 
     this.title.setTitle(fullTitle);
     this.meta.updateTag({ name: 'description', content: description });
@@ -67,10 +75,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:image', content: imageUrl });
     this.meta.updateTag({ property: 'og:image:width', content: '1200' });
     this.meta.updateTag({ property: 'og:image:height', content: '630' });
-    this.meta.updateTag({
-      property: 'og:image:alt',
-      content: 'وظّفني — وظائف مصر والخليج في مكان واحد',
-    });
+    this.meta.updateTag({ property: 'og:image:alt', content: imageAlt });
 
     // Twitter card
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });

@@ -49,6 +49,19 @@ import { JobCardComponent } from '../../shared/job-card/job-card';
           }
         </div>
 
+        @if (city()!.specialties.length) {
+          <section class="block">
+            <h2>وظائف {{ city()!.city }} حسب التخصص</h2>
+            <div class="chips">
+              @for (entry of city()!.specialties; track entry.path) {
+                <a class="chip" [routerLink]="['/وظائف', entry.specialtyPath, entry.cityPath]">
+                  {{ entry.specialty.name }} ({{ formatNumber(entry.jobsCount) }})
+                </a>
+              }
+            </div>
+          </section>
+        }
+
         @if (city()!.siblings.length) {
           <section class="block">
             <h2>وظائف في مدن تانية</h2>
