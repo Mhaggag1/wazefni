@@ -79,6 +79,7 @@ export interface JobDetail {
   sourceUrl: string;
   postedAt: string | null;
   lastSeenAt: string;
+  expiresAt: string | null;
   views: number;
   duplicateOf: number;
   companyOpenJobs: number;
