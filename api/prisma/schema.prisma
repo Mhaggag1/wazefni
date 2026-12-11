@@ -115,6 +115,28 @@ model Job {
   @@index([lastSeenAt])
 }
 
+/// حالة السحب المجدول: مكان ما وقف في الدورة الحالية.
+/// ليه في الداتابيز؟ لأن السحب المجدول بيشتغل في فنكشن منفصلة كل مرة من الصفر.
+model IngestState {
+  id             String    @id @default("singleton")
+  /// ترتيب المصدر اللي وقفنا عنده
+  cursorSource   Int       @default(0)
+  /// عدد الوظائف اللي خلّصناها من المصدر ده في الدورة الحالية
+  cursorJob      Int       @default(0)
+  cycleStartedAt DateTime?
+  lastRunAt      DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+/// قفل واحد بيمنع تشغيلين سحب في نفس الوقت (مجدول + يدوي).
+/// لو العملية ماتت وهي ماسكة القفل، بينتهي لوحده بعد INGEST_LEASE_MINUTES.
+model IngestLease {
+  key        String   @id
+  holder     String
+  acquiredAt DateTime @default(now())
+  expiresAt  DateTime
+}
+
 /// محتوى أصلي — شرط أساسي لقبول AdSense وبناء ترافيك SEO
 model Article {
   id          String   @id @default(cuid())

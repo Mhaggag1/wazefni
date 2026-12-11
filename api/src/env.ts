@@ -50,6 +50,20 @@ export const env = {
     schedule: process.env.INGESTION_CRON ?? '0 */3 * * *',
   },
 
+  // مدة صلاحية الإعلان بالأيام من آخر مرة شوفناه فيها في المصدر (lastSeenAt).
+  // نفس المتغير اللي الواجهة بتقراه لـ validThrough في JobPosting.
+  jobTtlDays: num(process.env.JOB_TTL_DAYS, 14),
+
+  ingest: {
+    // السحب المجدول (Netlify) بيشتغل دفعات محدودة: سقف وقت وسقف عدد وظائف
+    // في التشغيل الواحد، وبيسجّل مكان ما وقف عشان اللي بعده يكمّل.
+    batchMs: num(process.env.INGEST_BATCH_MS, 20_000),
+    batchJobs: num(process.env.INGEST_BATCH_JOBS, 400),
+    // مدة القفل اللي بيمنع تشغيلين سحب في نفس الوقت. لو العملية ماتت وهي ماسكة
+    // القفل، بينتهي لوحده بعد المدة دي.
+    leaseMinutes: num(process.env.INGEST_LEASE_MINUTES, 20),
+  },
+
   adzuna: {
     appId: process.env.ADZUNA_APP_ID ?? '',
     appKey: process.env.ADZUNA_APP_KEY ?? '',

@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { Router } from 'express';
 import { prisma } from '../db';
+import { activeJobWhere, isJobActive, withActiveJobs } from '../lib/job-visibility';
 import { jobListQuerySchema, paginateMeta } from '../lib/query';
 
 export const jobsRouter = Router();
@@ -64,7 +65,8 @@ jobsRouter.get('/', async (req, res) => {
     limit,
   } = parsed.data;
 
-  const filters: Prisma.JobWhereInput[] = [];
+  // الوظائف المنتهية (عدّت عليها JOB_TTL_DAYS من آخر ظهور) مش بتظهر في القوائم
+  const filters: Prisma.JobWhereInput[] = [activeJobWhere()];
 
   if (q) {
     filters.push({
@@ -93,7 +95,7 @@ jobsRouter.get('/', async (req, res) => {
     filters.push({ skills: { some: { skill: { slug: skill } } } });
   }
 
-  const where: Prisma.JobWhereInput = filters.length ? { AND: filters } : {};
+  const where: Prisma.JobWhereInput = { AND: filters };
 
   const orderBy: Prisma.JobOrderByWithRelationInput[] =
     sort === 'latest'
@@ -131,22 +133,23 @@ jobsRouter.get('/:slug', async (req, res) => {
     },
   });
 
-  if (!job) {
+  // الوظيفة المنتهية بترجع 404 — نفس اللي بيحصل للوظيفة اللي اتشالت من المصدر
+  if (!job || !isJobActive(job)) {
     res.status(404).json({ error: 'not_found' });
     return;
   }
 
   const [similar, companyOpenJobs] = await Promise.all([
     prisma.job.findMany({
-      where: {
+      where: withActiveJobs({
         id: { not: job.id },
         OR: [{ categoryId: job.categoryId }, { city: job.city }],
-      },
+      }),
       orderBy: [{ score: 'desc' }, { postedAt: 'desc' }],
       take: 6,
       select: jobCardSelect,
     }),
-    prisma.job.count({ where: { companyId: job.companyId, id: { not: job.id } } }),
+    prisma.job.count({ where: withActiveJobs({ companyId: job.companyId, id: { not: job.id } }) }),
   ]);
 
   // fire-and-forget — مش مهم يفشل.

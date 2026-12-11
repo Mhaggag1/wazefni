@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { env } from '../env';
 import { prisma } from '../db';
 import { toCitySlug } from '../lib/city-slug';
+import { activeJobWhere } from '../lib/job-visibility';
 import { NICHE_PAGES } from '../lib/niches';
 
 export const seoRouter = Router();
@@ -19,6 +20,8 @@ function escapeXml(value: string): string {
 seoRouter.get('/sitemap.xml', async (_req, res) => {
   const [jobs, categories, articles, cityRows, companies] = await Promise.all([
     prisma.job.findMany({
+      // الوظائف المنتهية مش بتتحط في الـ sitemap — الصفحة بترجع 404
+      where: activeJobWhere(),
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
       // السقف عالي عن قصد: كتالوج الإنتاج عدّى 10 آلاف وظيفة، وأي سقف أقل
@@ -30,13 +33,13 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     prisma.article.findMany({ select: { slug: true, publishedAt: true } }),
     prisma.job.groupBy({
       by: ['city'],
-      where: { city: { not: null } },
+      where: { city: { not: null }, AND: [activeJobWhere()] },
       _count: { _all: true },
       orderBy: { _count: { city: 'desc' } },
       take: 40,
     }),
     prisma.company.findMany({
-      where: { jobs: { some: {} } },
+      where: { jobs: { some: activeJobWhere() } },
       select: { slug: true },
       take: 200,
     }),
