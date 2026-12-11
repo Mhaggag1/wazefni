@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, makeStateKey, REQUEST, TransferState } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
+import { readEnv, stripTrailingSlash } from './runtime-env';
 
 export interface PageSeo {
   title: string;
@@ -19,27 +20,6 @@ const JSON_LD_ID = 'wazefni-jsonld';
 const CANONICAL_ID = 'wazefni-canonical';
 const OG_IMAGE = '/brand/og-image.png';
 const SITE_BASE_KEY = makeStateKey<string>('wazefni-site-base');
-
-/**
- * قراءة متغيّر بيئة وقت التشغيل.
- * في المتصفح مفيش env خالص، وفي Netlify بنقرا من Netlify.env،
- * وعلى أي سيرفر Node بنقرا من process.env.
- */
-function readEnv(key: string): string | null {
-  const runtime = globalThis as unknown as {
-    Netlify?: { env?: { get?: (name: string) => string | undefined } };
-    process?: { env?: Record<string, string | undefined> };
-  };
-  const fromNetlify = runtime.Netlify?.env?.get?.(key);
-  if (typeof fromNetlify === 'string' && fromNetlify.trim()) return fromNetlify.trim();
-  const fromProcess = runtime.process?.env?.[key];
-  if (typeof fromProcess === 'string' && fromProcess.trim()) return fromProcess.trim();
-  return null;
-}
-
-function stripSlash(value: string): string {
-  return value.replace(/\/+$/, '');
-}
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -74,7 +54,7 @@ export class SeoService {
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({
       name: 'robots',
-      content: seo.noindex ? 'noindex, follow' : 'index, follow',
+      content: seo.noindex || this.isPreview() ? 'noindex, follow' : 'index, follow',
     });
 
     // Open Graph — مهمة للمشاركة على السوشيال وفي نتائج البحث
@@ -107,9 +87,31 @@ export class SeoService {
     if (cached) return cached;
 
     const fromEnv = readEnv('SITE_URL');
-    const base = stripSlash(fromEnv ?? this.requestOrigin() ?? environment.siteUrl);
+    const base = stripTrailingSlash(fromEnv ?? this.requestOrigin() ?? environment.siteUrl);
     this.transfer?.set(SITE_BASE_KEY, base);
     return base;
+  }
+
+  /**
+   * نسخ المعاينة (deploy preview / branch deploy) مبتتفهرسش عشان ماتنافسش
+   * النسخة الإنتاجية في نتائج البحث.
+   */
+  private isPreview(): boolean {
+    const context = readEnv('CONTEXT');
+    if (context === 'deploy-preview' || context === 'branch-deploy') return true;
+    const host = this.requestHost();
+    return !!host && host.includes('--') && host.endsWith('.netlify.app');
+  }
+
+  private requestHost(): string | null {
+    if (this.request) {
+      try {
+        return new URL(this.request.url).hostname;
+      } catch {
+        return null;
+      }
+    }
+    return this.document?.location?.hostname ?? null;
   }
 
   private requestOrigin(): string | null {

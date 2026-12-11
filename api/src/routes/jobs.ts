@@ -149,8 +149,11 @@ jobsRouter.get('/:slug', async (req, res) => {
     prisma.job.count({ where: { companyId: job.companyId, id: { not: job.id } } }),
   ]);
 
-  // fire-and-forget — مش مهم يفشل
-  prisma.job.update({ where: { id: job.id }, data: { views: { increment: 1 } } }).catch(() => {});
+  // fire-and-forget — مش مهم يفشل.
+  // طلبات الرندر وقت البيلد (prerender) مش زيارات حقيقية، فمش بنزوّد العدّاد بيها.
+  if (req.header('x-wazefni-prerender') !== '1') {
+    prisma.job.update({ where: { id: job.id }, data: { views: { increment: 1 } } }).catch(() => {});
+  }
 
   res.json({
     data: {

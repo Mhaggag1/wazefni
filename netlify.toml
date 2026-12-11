@@ -1,0 +1,45 @@
+# نشر الموقع على Netlify.
+#
+# الموقع بيطلع HTML ثابت وقت البيلد (prerender) — كل صفحة وظيفة وكل صفحة تصنيف
+# ومدينة وشركة ليها ملف HTML جاهز، فجوجل بتاخد محتوى كامل من غير أي رندر وقت الطلب.
+# الـ API على سيرفس منفصلة، والمسارات /api و /sitemap.xml و /robots.txt بتتحوّل
+# عليها من إعدادات السايت زي ما هي.
+
+[build]
+  command = "npm --prefix web ci --no-audit --no-fund && npm --prefix web run build"
+  publish = "web/dist/web/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# أي مسار ديناميكي لسه ماترندر (وظيفة جديدة نزلت بعد آخر نشر) بيتخدم كهيكل
+# والمتصفح بيرسمه — بدل ما يرجع 404. الملفات الثابتة بتتقدّم على القواعد دي.
+[[redirects]]
+  from = "/jobs/*"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/city/*"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/company/*"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/category/*"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/niche/*"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/articles/*"
+  to = "/index.csr.html"
+  status = 200

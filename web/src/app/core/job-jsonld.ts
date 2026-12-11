@@ -37,7 +37,8 @@ export function boardRootUrl(sourceUrl: string | null | undefined): string | nul
     return `https://${host}/${segments[0]}`;
   }
   if (host === 'jobs.ashbyhq.com') return `https://jobs.ashbyhq.com/${segments[0]}`;
-  if (host === 'apply.workable.com' && segments.length >= 2) {
+  // Workable: apply.workable.com/<company>/j/<id> أو apply.workable.com/j/<id> (من غير شركة)
+  if (host === 'apply.workable.com' && segments.length >= 2 && segments[0] !== 'j') {
     return `https://apply.workable.com/${segments[0]}`;
   }
   if (/^[a-z0-9-]+\.recruitee\.com$/.test(host)) return `https://${host}`;

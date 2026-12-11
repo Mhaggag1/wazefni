@@ -8,7 +8,7 @@
 export const environment = {
   production: true,
   apiUrl: '/api',
-  siteUrl: 'https://wazefni.com',
+  siteUrl: 'https://wazefni.netlify.app',
   adsense: {
     /** مثال: ca-pub-1234567890123456 */
     client: '',
