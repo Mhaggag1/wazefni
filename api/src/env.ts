@@ -78,6 +78,16 @@ export const env = {
     apiBaseUrl: (process.env.MAIL_API_BASE_URL ?? '').replace(/\/$/, ''),
     /** سقف الرسائل في اليوم — حماية من كوتة/فاتورة غير متوقعة */
     dailyLimit: num(process.env.MAIL_DAILY_LIMIT, 200),
+    /**
+     * SMTP — الافتراضيات على Gmail، لأنه بيوصل inbox من غير دومين متأكد
+     * (باسورد التطبيق بيتعمل من myaccount.google.com/apppasswords).
+     */
+    smtp: {
+      host: process.env.MAIL_SMTP_HOST ?? 'smtp.gmail.com',
+      port: num(process.env.MAIL_SMTP_PORT, 587),
+      user: process.env.MAIL_SMTP_USER ?? '',
+      password: process.env.MAIL_SMTP_PASSWORD ?? '',
+    },
   },
 
   alerts: {
