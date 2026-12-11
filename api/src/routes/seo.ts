@@ -21,7 +21,10 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     prisma.job.findMany({
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
-      take: 5000,
+      // السقف عالي عن قصد: كتالوج الإنتاج عدّى 10 آلاف وظيفة، وأي سقف أقل
+      // معناه صفحات مش موجودة في الـ sitemap خالص. الملف بيتحمل عادي لغاية
+      // 50 ألف رابط (حد جوجل) — لو عدّيناها هنقسمه sitemap index.
+      take: 50_000,
     }),
     prisma.category.findMany({ select: { slug: true } }),
     prisma.article.findMany({ select: { slug: true, publishedAt: true } }),

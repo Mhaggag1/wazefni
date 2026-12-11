@@ -1,4 +1,5 @@
 import { countryCode } from './countries';
+import { readEnv } from './runtime-env';
 import { JobDetail } from './models';
 
 /**
@@ -17,12 +18,26 @@ const EMPLOYMENT_SCHEMA: Record<string, string> = {
   temporary: 'TEMPORARY',
 };
 
+/** أسماء نوع التعاقد بالعربي للوصف اللي بنكتبه بنفسنا. */
+const EMPLOYMENT_LABEL: Record<string, string> = {
+  'full-time': 'دوام كامل',
+  'part-time': 'دوام جزئي',
+  contract: 'عقد',
+  internship: 'تدريب',
+  freelance: 'عمل حر',
+  temporary: 'مؤقت',
+};
+
 /**
  * مدة الصلاحية: بنحسبها من آخر مرة شوفنا فيها الإعلان في المصدر (lastSeenAt)
  * مش من تاريخ النشر. إعلان اتشال من المصدر بيقف يتشاف، فآخر ظهور هو أقرب
- * دليل عندنا إنه لسه موجود.
+ * دليل عندنا إنه لسه موجود. نفس رقم JOB_TTL_DAYS اللي الـ API بيستخدمه،
+ * عشان الصفحة والـ schema يقولوا نفس الكلام.
  */
-const VALID_DAYS_AFTER_LAST_SEEN = 14;
+const VALID_DAYS_AFTER_LAST_SEEN = Number(readEnv('JOB_TTL_DAYS') ?? 14);
+
+/** أقل طول وصف مقبول للـ schema — أقل من كده بنكتب وصف من الحقائق اللي عندنا. */
+const MIN_DESCRIPTION_CHARS = 300;
 
 /** لوحة الشركة على ATS بتاعها = مرجع هوية أمين للشركة. */
 export function boardRootUrl(sourceUrl: string | null | undefined): string | null {
@@ -74,19 +89,64 @@ function isoDate(value: string | Date | null | undefined): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/**
- * جوجل بيقرا الوصف كـ HTML، فبنستخدم الوصف المنقّى اللي عندنا،
- * ولو مفيش HTML بنحوّل النص لفقرة واحدة آمنة.
- */
-function descriptionField(job: JobDetail): string {
-  const html = job.descriptionHtml?.trim();
-  if (html) return html;
-  const text = (job.description ?? '').trim();
-  if (!text) return '';
+function paragraphs(text: string): string {
   return text
     .split(/\n{2,}/)
     .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
     .join('');
+}
+
+/**
+ * وصف الوظيفة في الـ schema.
+ *
+ * جوجل بيرفض وصف مقطوع، وكتير من المصادر (Jooble مثلًا) بتبعت snippet قصير
+ * بينتهي بـ "...". فبنستخدم الوصف الكامل لو موجود، ولو النص قصير أو مقطوع
+ * بنكتب وصف من الحقائق اللي عندنا فعلاً (المسمى، الشركة، المكان، نوع التعاقد،
+ * المرتب، المصدر) — من غير ما نخترع أي حاجة.
+ */
+function descriptionField(job: JobDetail): string {
+  const html = job.descriptionHtml?.trim() ?? '';
+  const text = (job.description ?? '').trim();
+  const truncated = /(\.\.\.|…)\s*$/.test(text);
+
+  if (html.length >= MIN_DESCRIPTION_CHARS && !truncated) return html;
+  if (!truncated && text.length >= MIN_DESCRIPTION_CHARS) return html || paragraphs(text);
+
+  return composeDescription(job, text.replace(/\s*(\.\.\.|…)\s*$/, '').trim());
+}
+
+/** وصف مبني على حقائق الإعلان نفسه لما نص المصدر يبقى قصير أو مقطوع. */
+function composeDescription(job: JobDetail, body: string): string {
+  const facts: string[] = [`<p><strong>${escapeHtml(job.title)}</strong> في ${escapeHtml(job.company.name)}.`];
+
+  const place = job.isRemote
+    ? 'الوظيفة عن بُعد'
+    : [job.city, job.country].filter(Boolean).join('، ');
+  if (place) facts.push(escapeHtml(place) + '.');
+
+  const type = EMPLOYMENT_LABEL[job.employmentType ?? ''];
+  if (type) facts.push(`نوع التعاقد: ${type}.`);
+
+  if (job.salaryMin || job.salaryMax) {
+    const range =
+      job.salaryMin && job.salaryMax
+        ? `${job.salaryMin}–${job.salaryMax}`
+        : `${job.salaryMin ?? job.salaryMax}`;
+    facts.push(`المرتب المعلن: ${range} ${job.currency ?? 'EGP'} ${job.salaryPeriod === 'year' ? 'في السنة' : 'في الشهر'}.`);
+  }
+
+  if (job.skills.length) {
+    facts.push(`المهارات المطلوبة: ${escapeHtml(job.skills.slice(0, 8).map((skill) => skill.name).join('، '))}.`);
+  }
+
+  facts.push('</p>');
+
+  const paragraphsOut = [facts.join(' ')];
+  if (body.length >= 40) paragraphsOut.push(`<p>${escapeHtml(body)}</p>`);
+  paragraphsOut.push(
+    `<p>الإعلان مجمّع من ${escapeHtml(job.source.name)}، والتفاصيل والتقديم على صفحة المصدر الأصلية.</p>`,
+  );
+  return paragraphsOut.join('');
 }
 
 function escapeHtml(value: string): string {
@@ -101,12 +161,18 @@ export function buildJobPosting(job: JobDetail, siteUrl: string): Record<string,
   const base = siteUrl.replace(/\/$/, '');
   const postedAt = isoDate(job.postedAt) ?? isoDate(job.lastSeenAt);
   const lastSeen = isoDate(job.lastSeenAt);
-  const expiresAt =
+  const expiryCandidate =
     isoDate(job.expiresAt) ??
     (lastSeen
       ? new Date(new Date(lastSeen).getTime() + VALID_DAYS_AFTER_LAST_SEEN * 86_400_000).toISOString()
       : null);
-  const code = countryCode(job.country);
+  // تاريخ صلاحية عدّى مش بنبعته خالص — جوجل بيشيل الإعلان المنتهي
+  const expiresAt = expiryCandidate && new Date(expiryCandidate) > new Date() ? expiryCandidate : null;
+  // بعض المصادر بتحط اسم الدولة في خانة المدينة، فبنعرفها ونستعملها كدولة
+  // بدل ما نكتبها addressLocality.
+  const cityCountryCode = countryCode(job.city);
+  const code = countryCode(job.country) ?? cityCountryCode;
+  const locality = cityCountryCode ? null : job.city;
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org/',
@@ -142,7 +208,7 @@ export function buildJobPosting(job: JobDetail, siteUrl: string): Record<string,
     }
   } else {
     const address: Record<string, unknown> = { '@type': 'PostalAddress' };
-    if (job.city) address['addressLocality'] = job.city;
+    if (locality) address['addressLocality'] = locality;
     if (code) address['addressCountry'] = code;
     if (Object.keys(address).length > 1) {
       jsonLd['jobLocation'] = { '@type': 'Place', address };
@@ -150,7 +216,7 @@ export function buildJobPosting(job: JobDetail, siteUrl: string): Record<string,
   }
 
   // وظيفة ريموت ومصرّح إنها من مكان معيّن: بنسيب العنوان كمان لو معروف.
-  if (job.isRemote && !job.city && code) {
+  if (job.isRemote && !locality && code) {
     jsonLd['jobLocation'] = {
       '@type': 'Place',
       address: { '@type': 'PostalAddress', addressCountry: code },

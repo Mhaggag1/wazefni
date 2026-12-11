@@ -41,7 +41,8 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  adminToken: process.env.ADMIN_TOKEN ?? 'dev-admin-token',
+  // مفيش قيمة افتراضية: التوكن الغلط أو الغياب معناه 401، مش توكن معروف من الريبو
+  adminToken: process.env.ADMIN_TOKEN ?? '',
   siteUrl: (process.env.SITE_URL ?? 'http://localhost:4200').replace(/\/$/, ''),
 
   cron: {

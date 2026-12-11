@@ -13,7 +13,8 @@ export const adminRouter = Router();
  */
 adminRouter.use((req, res, next) => {
   const token = req.header('x-admin-token');
-  if (!token || token !== env.adminToken) {
+  // ADMIN_TOKEN مش متظبّط → كل الطلبات مرفوضة (fail closed)
+  if (!env.adminToken || !token || token !== env.adminToken) {
     res.status(401).json({ error: 'unauthorized' });
     return;
   }
