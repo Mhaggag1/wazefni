@@ -4,6 +4,7 @@ import {
   articlesResolver,
   citiesResolver,
   cityResolver,
+  comboResolver,
   companiesResolver,
   companyResolver,
   homeResolver,
@@ -31,6 +32,13 @@ export const routes: Routes = [
     title: 'وظائف مدينة',
     resolve: { city: cityResolver },
     loadComponent: () => import('./pages/city-landing/city-landing').then((m) => m.CityLandingPage),
+  },
+  {
+    // صفحات "تخصص في مدينة" — المسار عربي لأن ده اللي بيتكتب في البحث
+    path: 'وظائف/:specialty/:city',
+    title: 'وظائف تخصص في مدينة',
+    resolve: { combo: comboResolver },
+    loadComponent: () => import('./pages/combo/combo').then((m) => m.ComboPage),
   },
   {
     path: 'niche/:slug',
@@ -75,6 +83,9 @@ export const routes: Routes = [
   {
     path: 'jobs',
     title: 'تصفح الوظائف',
+    // الفلاتر بتغيّر الـ query params بس، فمن غير السطر ده الـ resolver مش
+    // بيعيد التشغيل والقايمة بتفضل زي ما هي بعد أي فلتر.
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     resolve: { list: jobsResolver },
     loadComponent: () => import('./pages/jobs/jobs').then((m) => m.JobsPage),
   },
@@ -87,6 +98,7 @@ export const routes: Routes = [
   {
     path: 'category/:slug',
     title: 'تصنيف وظائف',
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     resolve: { list: jobsResolver },
     loadComponent: () => import('./pages/jobs/jobs').then((m) => m.JobsPage),
   },

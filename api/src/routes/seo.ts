@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { env } from '../env';
 import { prisma } from '../db';
-import { toCitySlug } from '../lib/city-slug';
+import { curateCities } from '../lib/cities';
 import { NICHE_PAGES } from '../lib/niches';
+import { getComboIndex } from '../services/combos';
 
 export const seoRouter = Router();
 
@@ -17,7 +18,7 @@ function escapeXml(value: string): string {
 
 /** GET /sitemap.xml — ديناميكي: كل وظيفة/تصنيف/مقال */
 seoRouter.get('/sitemap.xml', async (_req, res) => {
-  const [jobs, categories, articles, cityRows, companies] = await Promise.all([
+  const [jobs, categories, articles, cityRows, companies, combos] = await Promise.all([
     prisma.job.findMany({
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
@@ -29,17 +30,17 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     prisma.category.findMany({ select: { slug: true } }),
     prisma.article.findMany({ select: { slug: true, publishedAt: true } }),
     prisma.job.groupBy({
-      by: ['city'],
+      by: ['city', 'country'],
       where: { city: { not: null } },
       _count: { _all: true },
-      orderBy: { _count: { city: 'desc' } },
-      take: 40,
     }),
     prisma.company.findMany({
       where: { jobs: { some: {} } },
       select: { slug: true },
       take: 200,
     }),
+    // صفحات تخصص×مدينة اللي فيها وظايف فعلًا بس — الفاضي مبيتولّدش
+    getComboIndex().catch(() => ({ entries: [] as Array<{ path: string; jobsCount: number }> })),
   ]);
 
   const base = env.siteUrl;
@@ -66,13 +67,24 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
       changefreq: 'daily',
       priority: '0.8',
     })),
-    ...cityRows
-      .filter((row) => row.city && row.city.trim().length > 1)
-      .map((row) => ({
-        loc: `${base}/city/${toCitySlug(row.city as string)}`,
-        changefreq: 'daily',
-        priority: '0.8',
+    ...curateCities(
+      cityRows.map((row) => ({
+        city: row.city,
+        country: row.country,
+        jobsCount: row._count._all,
       })),
+    ).map((row) => ({
+      loc: `${base}/city/${row.slug}`,
+      changefreq: 'daily',
+      priority: '0.8',
+    })),
+    // صفحات "تخصص في مدينة" — الاستعلام نفسه هو العنوان، ودي الصفحات اللي
+    // بتجيب نية التوظيف الحقيقية (وظائف محاسبين في المنصورة).
+    ...combos.entries.map((entry) => ({
+      loc: `${base}${entry.path}`,
+      changefreq: 'daily',
+      priority: '0.8',
+    })),
     ...companies.map((company) => ({
       loc: `${base}/company/${company.slug}`,
       changefreq: 'daily',

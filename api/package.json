@@ -31,6 +31,7 @@
     "build:render": "npm run db:pg:generate && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@prisma/client": "^6.16.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

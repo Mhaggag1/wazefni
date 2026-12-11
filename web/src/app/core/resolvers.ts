@@ -2,7 +2,17 @@ import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { ApiService } from './api.service';
-import { Article, CityCount, CityPage, CompanyPage, CompanySummary, HomeData, JobDetail, JobListResponse } from './models';
+import {
+  Article,
+  CityCount,
+  CityPage,
+  ComboPage,
+  CompanyPage,
+  CompanySummary,
+  HomeData,
+  JobDetail,
+  JobListResponse,
+} from './models';
 import { NICHE_PAGES, NicheDef } from './niches';
 
 /**
@@ -87,6 +97,15 @@ export const cityResolver: ResolveFn<CityPage | null> = (route) => {
   const slug = route.paramMap.get('slug');
   if (!slug) return of(null);
   return api.getCity(slug).pipe(catchError(() => of(null)));
+};
+
+export const comboResolver: ResolveFn<ComboPage | null> = (route) => {
+  const api = inject(ApiService);
+  const specialty = route.paramMap.get('specialty');
+  const city = route.paramMap.get('city');
+  if (!specialty || !city) return of(null);
+  // 404 من الـ API معناها التركيبة دي مالهاش وظايف — الصفحة بتعرض حالة فاضية
+  return api.getCombo(specialty, city).pipe(catchError(() => of(null)));
 };
 
 export const companiesResolver: ResolveFn<CompanySummary[]> = () => {

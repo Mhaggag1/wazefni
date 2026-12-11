@@ -1,9 +1,19 @@
 import { Router } from 'express';
 import { prisma } from '../db';
 import { toCitySlug } from '../lib/city-slug';
+import { curateCities } from '../lib/cities';
+import { getComboIndex } from '../services/combos';
 import { jobCardSelect, toJobCard } from './jobs';
 
 export const metaRouter = Router();
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
 /** GET /api/categories — للفلاتر وصفحات SEO */
 metaRouter.get('/categories', async (_req, res) => {
@@ -17,20 +27,30 @@ metaRouter.get('/categories', async (_req, res) => {
   });
 });
 
-/** GET /api/cities — أكتر المدن فيها وظائف + slug لكل مدينة */
+/**
+ * GET /api/cities — مدن المنطقة اللي فيها وظائف + slug لكل مدينة.
+ *
+ * الترتيب: المدن المنسّقة (القاهرة، الإسكندرية، المنصورة، الرياض، جدة...) الأول،
+ * بعدين باقي مدن مصر والخليج بالأعلى عددًا. المدن العالمية اللي إعلاناتها كلها
+ * مش محلية (سان فرانسيسكو، سياتل...) مالهاش مكان في القايمة دي.
+ */
 metaRouter.get('/cities', async (_req, res) => {
   const rows = await prisma.job.groupBy({
-    by: ['city'],
+    by: ['city', 'country'],
     where: { city: { not: null } },
     _count: { _all: true },
-    orderBy: { _count: { city: 'desc' } },
-    take: 40,
   });
 
+  const cities = curateCities(
+    rows.map((row) => ({
+      city: row.city,
+      country: row.country,
+      jobsCount: row._count._all,
+    })),
+  );
+
   res.json({
-    data: rows
-      .filter((row) => row.city && row.city.trim().length > 1)
-      .map((row) => ({ city: row.city, slug: toCitySlug(row.city as string), jobsCount: row._count._all })),
+    data: cities.map(({ city, slug, jobsCount }) => ({ city, slug, jobsCount })),
   });
 });
 
@@ -43,7 +63,12 @@ metaRouter.get('/cities/:slug', async (req, res) => {
     _count: { _all: true },
   });
 
-  const match = rows.find((row) => row.city && toCitySlug(row.city) === slug);
+  // الـ slug ممكن يكون لاتيني (cairo) أو عربي مُرمّز من نسخة قديمة من القاموس
+  // (مدينة-الكويت) — الاتنين بيروحوا لنفس الصفحة عشان مفيش لينك مفهرس يتكسر.
+  const decoded = safeDecode(slug);
+  const match =
+    rows.find((row) => row.city && toCitySlug(row.city) === slug) ??
+    rows.find((row) => row.city && row.city.trim() === decoded);
   if (!match?.city) {
     res.status(404).json({ error: 'not_found' });
     return;
@@ -63,26 +88,44 @@ metaRouter.get('/cities/:slug', async (req, res) => {
     prisma.job.count({ where: { ...where, isRemote: true } }),
   ]);
 
-  const siblings = rows
-    .filter((row) => row.city && row.city !== city)
-    .sort((a, b) => b._count._all - a._count._all)
+  const curated = curateCities(
+    rows.map((row) => ({ city: row.city, country: row.country, jobsCount: row._count._all })),
+  );
+
+  const siblings = curated
+    .filter((row) => row.city !== city)
     .slice(0, 8)
     .map((row) => ({
-      city: row.city as string,
-      slug: toCitySlug(row.city as string),
+      city: row.city,
+      slug: row.slug,
       country: row.country,
-      jobsCount: row._count._all,
+      jobsCount: row.jobsCount,
+    }));
+
+  // تخصصات المدينة — روابط داخلية لصفحات تخصص×مدينة، وبتخلي الزائر يلاقي
+  // صفحة تانية يروحها بدل ما يخرج من الموقع.
+  const index = await getComboIndex();
+  const specialties = index.entries
+    .filter((entry) => entry.city === city)
+    .slice(0, 10)
+    .map((entry) => ({
+      specialty: entry.category,
+      specialtyPath: entry.specialtyPath,
+      cityPath: entry.cityPath,
+      path: entry.path,
+      jobsCount: entry.jobsCount,
     }));
 
   res.json({
     data: {
       city,
-      slug,
+      slug: toCitySlug(city),
       country: match.country,
       jobsCount: total,
       remoteCount: remote,
       jobs: jobs.map(toJobCard),
       siblings,
+      specialties,
     },
   });
 });

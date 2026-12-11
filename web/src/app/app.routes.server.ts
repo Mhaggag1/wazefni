@@ -81,6 +81,36 @@ async function sitemapPaths(): Promise<string[]> {
   return sitemapCache;
 }
 
+/**
+ * مسار صفحات "تخصص في مدينة": /وظائف/محاسبة-ومالية/المنصورة
+ *
+ * الـ sitemap بيطلع الروابط مُرمّزة (نسبة عشان XML)، فبنفك الترميز هنا عشان
+ * الـ router يبني المسار بنفس الشكل اللي بيتخدم بيه.
+ */
+const COMBO_PREFIX = '/وظائف/';
+
+function comboParams() {
+  return async (): Promise<Array<Record<string, string>>> => {
+    const combos: Array<Record<string, string>> = [];
+    for (const path of await sitemapPaths()) {
+      const decoded = safeDecode(path);
+      if (!decoded.startsWith(COMBO_PREFIX)) continue;
+      const [specialty, city] = decoded.slice(COMBO_PREFIX.length).split('/');
+      if (!specialty || !city) continue;
+      combos.push({ specialty, city });
+    }
+    return combos;
+  };
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 /** باراميترز مسار زي /jobs/:slug مبنيّة على مسارات الـ sitemap. */
 function slugParams(prefix: string, limit = Infinity) {
   return async (): Promise<Array<Record<string, string>>> => {
@@ -103,6 +133,12 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'category/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('category') },
   { path: 'city/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('city') },
   { path: 'company/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('company') },
+  {
+    // صفحات تخصص×مدينة — اللي في الـ sitemap بس (يعني اللي فيها وظايف فعلًا)
+    path: 'وظائف/:specialty/:city',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: comboParams(),
+  },
   { path: 'niche/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('niche') },
   { path: 'articles/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('articles') },
   // أي مسار تاني (وظيفة جديدة لسه ماترندرت، أو صفحة مش موجودة) بيترندر في المتصفح.

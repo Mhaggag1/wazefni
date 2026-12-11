@@ -3,9 +3,11 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { env } from './env';
 import { adminRouter } from './routes/admin';
 import { articlesRouter } from './routes/articles';
+import { combosRouter } from './routes/combos';
 import { engageRouter } from './routes/engage';
 import { jobsRouter } from './routes/jobs';
 import { metaRouter } from './routes/meta';
+import { ogRouter } from './routes/og';
 import { seoRouter } from './routes/seo';
 
 export function createApp() {
@@ -43,6 +45,8 @@ export function createApp() {
   });
 
   app.use('/api/jobs', jobsRouter);
+  app.use('/api/combos', combosRouter);
+  app.use('/api/og', ogRouter);
   app.use('/api/articles', articlesRouter);
   app.use('/api', metaRouter);
   app.use('/api', engageRouter);
