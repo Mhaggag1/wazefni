@@ -1,13 +1,16 @@
+import nodemailer from 'nodemailer';
+
 import { env } from '../../env';
 
 /**
  * إرسال الإيميل عبر مزوّد خارجي.
  *
- * ليه HTTP مش SMTP؟ عشان مفيش مكتبة إضافية، والتلاتة الكبار (Resend / Brevo)
- * عندهم HTTP API بسيط. والمهم: لو مفيش مزوّد متظبّط، الدالة بترجّع skipped
+ * تلات مسارات: Resend و Brevo على HTTP API، و SMTP لأي مزوّد بيديك
+ * يوزر/باسورد — بما إنه بيغطّي Gmail بـ app password، وده اللي بيوصل inbox
+ * من غير دومين متأكد. والمهم: لو مفيش مزوّد متظبّط، الدالة بترجّع skipped
  * وبتقول السبب — مفيش إرسال وهمي ولا تسجيل "اتبعت" لرسالة ما اتبعتتش.
  */
-export type MailProvider = 'resend' | 'brevo' | 'none';
+export type MailProvider = 'resend' | 'brevo' | 'smtp' | 'none';
 
 export interface MailMessage {
   to: string;
@@ -32,7 +35,7 @@ export interface MailConfig {
   from: string;
 }
 
-const PROVIDERS: MailProvider[] = ['resend', 'brevo', 'none'];
+const PROVIDERS: MailProvider[] = ['resend', 'brevo', 'smtp', 'none'];
 
 function providerOf(value: string): MailProvider {
   const provider = value as MailProvider;
@@ -44,8 +47,11 @@ export function mailConfig(): MailConfig {
   let reason: string | undefined;
 
   if (provider === 'none') reason = 'MAIL_PROVIDER مش متظبّط';
-  else if (!env.mail.apiKey) reason = 'MAIL_API_KEY مش متظبّط';
   else if (!env.mail.from) reason = 'MAIL_FROM مش متظبّط';
+  else if (provider === 'smtp') {
+    if (!env.mail.smtp.user) reason = 'MAIL_SMTP_USER مش متظبّط';
+    else if (!env.mail.smtp.password) reason = 'MAIL_SMTP_PASSWORD مش متظبّط';
+  } else if (!env.mail.apiKey) reason = 'MAIL_API_KEY مش متظبّط';
 
   return { provider, configured: !reason, reason, from: env.mail.from };
 }
@@ -94,6 +100,31 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
   }
 
   const provider = config.provider;
+
+  // SMTP: مسار منفصل تمامًا — نفس القوالب والهيدرز، بس التوصيل بمكتبة SMTP
+  if (provider === 'smtp') {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: env.mail.smtp.host,
+        port: env.mail.smtp.port,
+        secure: env.mail.smtp.port === 465,
+        auth: { user: env.mail.smtp.user, pass: env.mail.smtp.password },
+      });
+      const info = await transporter.sendMail({
+        from: env.mail.from,
+        to: message.to,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+        ...(env.mail.replyTo ? { replyTo: env.mail.replyTo } : {}),
+        ...(message.headers ? { headers: message.headers } : {}),
+      });
+      return { ok: true, provider, id: info.messageId };
+    } catch (error) {
+      return { ok: false, provider, error: (error as Error).message };
+    }
+  }
+
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (provider === 'brevo') headers['api-key'] = env.mail.apiKey;
   else headers.authorization = `Bearer ${env.mail.apiKey}`;
