@@ -56,25 +56,23 @@ async function sitemapPaths(): Promise<string[]> {
     sitemapCache = (async () => {
       const api = readEnv('API_URL');
       if (!api) {
-        console.warn(
-          '[prerender] API_URL مش متظبّط — مش هنقدر نجيب قائمة الصفحات من الـ sitemap، ' +
-            'فصفحات الوظايف مش هتترندر. ظبّطه في إعدادات البيلد.',
+        // فشل صريح بدل تحذير: بيلد أخضر بيطلع من غير صفحات وظايف أسوأ من بيلد فاشل.
+        throw new Error(
+          '[prerender] API_URL مش متظبّط — مفيش قائمة صفحات من الـ sitemap. ' +
+            'ظبّطه في إعدادات البيلد قبل ما تكمّل.',
         );
-        return [];
       }
       const url = `${stripTrailingSlash(api)}/sitemap.xml`;
       try {
         const response = await fetch(url, { headers: { accept: 'application/xml' } });
         if (!response.ok) {
-          console.warn(`[prerender] sitemap رد بـ ${response.status} — صفحات الوظايف مش هتترندر`);
-          return [];
+          throw new Error(`[prerender] sitemap رد بـ ${response.status} — مش هنقدر نبني صفحات الوظايف`);
         }
         const paths = parseLocs(await response.text());
         console.log(`[prerender] ${paths.length} مسار من الـ sitemap`);
         return paths;
       } catch (error) {
-        console.warn(`[prerender] فشل قراءة الـ sitemap: ${(error as Error).message}`);
-        return [];
+        throw new Error(`[prerender] فشل قراءة الـ sitemap: ${(error as Error).message}`);
       }
     })();
   }
