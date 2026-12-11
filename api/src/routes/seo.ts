@@ -51,6 +51,7 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     { loc: `${base}/how-we-collect`, changefreq: 'monthly', priority: '0.4' },
     { loc: `${base}/about`, changefreq: 'monthly', priority: '0.3' },
     { loc: `${base}/privacy`, changefreq: 'yearly', priority: '0.2' },
+    { loc: `${base}/terms`, changefreq: 'yearly', priority: '0.2' },
     { loc: `${base}/contact`, changefreq: 'yearly', priority: '0.3' },
     ...categories.map((category) => ({
       loc: `${base}/category/${category.slug}`,

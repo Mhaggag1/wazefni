@@ -11,25 +11,53 @@
 </section>
 
 <section class="container section">
-  <div class="prose static-body">
+  <div class="static-body">
     @for (block of content().blocks; track $index) {
-      @switch (block.type) {
-        @case ('h2') {
-          <h2>{{ block.text }}</h2>
-        }
-        @case ('p') {
-          <p>{{ block.text }}</p>
-        }
-        @case ('ul') {
-          <ul>
-            @for (item of block.items ?? []; track $index) {
-              <li>{{ item }}</li>
+      @if (block.type === 'links') {
+        <div class="link-row">
+          @for (link of block.links ?? []; track link.href) {
+            @if (isInternal(link.href)) {
+              <a
+                class="btn"
+                [class.btn-primary]="link.variant !== 'ghost'"
+                [class.btn-ghost]="link.variant === 'ghost'"
+                [routerLink]="link.href"
+                >{{ link.label }}</a
+              >
+            } @else {
+              <a
+                class="btn"
+                [class.btn-primary]="link.variant !== 'ghost'"
+                [class.btn-ghost]="link.variant === 'ghost'"
+                [href]="link.href"
+                [attr.target]="isExternal(link.href) ? '_blank' : null"
+                [attr.rel]="isExternal(link.href) ? 'noopener noreferrer' : null"
+                >{{ link.label }}</a
+              >
             }
-          </ul>
-        }
-        @case ('note') {
-          <div class="alert">{{ block.text }}</div>
-        }
+          }
+        </div>
+      } @else {
+        <div class="prose">
+          @switch (block.type) {
+            @case ('h2') {
+              <h2>{{ block.text }}</h2>
+            }
+            @case ('p') {
+              <p>{{ block.text }}</p>
+            }
+            @case ('ul') {
+              <ul>
+                @for (item of block.items ?? []; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+            @case ('note') {
+              <div class="alert">{{ block.text }}</div>
+            }
+          }
+        </div>
       }
     }
   </div>

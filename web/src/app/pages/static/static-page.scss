@@ -4,10 +4,20 @@
   padding: var(--s6) 0;
 }
 
-.static-body > :first-child {
+.static-body > :first-child,
+.static-body > :first-child > :first-child {
   margin-top: 0;
 }
 
-.static-body > :last-child {
+.static-body > :last-child,
+.static-body > :last-child > :last-child {
   margin-bottom: 0;
+}
+
+/* صف أزرار التواصل جوه الصفحة — بره .prose عشان الأزرار تحتفظ بشكلها */
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin: var(--s4) 0 var(--s5);
 }
