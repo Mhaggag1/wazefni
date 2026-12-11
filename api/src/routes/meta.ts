@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../db';
 import { toCitySlug } from '../lib/city-slug';
+import { activeJobWhere, withActiveJobs } from '../lib/job-visibility';
 import { jobCardSelect, toJobCard } from './jobs';
 
 export const metaRouter = Router();
@@ -9,7 +10,7 @@ export const metaRouter = Router();
 metaRouter.get('/categories', async (_req, res) => {
   const categories = await prisma.category.findMany({
     orderBy: { order: 'asc' },
-    include: { _count: { select: { jobs: true } } },
+    include: { _count: { select: { jobs: { where: activeJobWhere() } } } },
   });
 
   res.json({
@@ -21,7 +22,7 @@ metaRouter.get('/categories', async (_req, res) => {
 metaRouter.get('/cities', async (_req, res) => {
   const rows = await prisma.job.groupBy({
     by: ['city'],
-    where: { city: { not: null } },
+    where: { city: { not: null }, AND: [activeJobWhere()] },
     _count: { _all: true },
     orderBy: { _count: { city: 'desc' } },
     take: 40,
@@ -39,7 +40,7 @@ metaRouter.get('/cities/:slug', async (req, res) => {
   const slug = req.params.slug;
   const rows = await prisma.job.groupBy({
     by: ['city', 'country'],
-    where: { city: { not: null } },
+    where: { city: { not: null }, AND: [activeJobWhere()] },
     _count: { _all: true },
   });
 
@@ -50,7 +51,7 @@ metaRouter.get('/cities/:slug', async (req, res) => {
   }
 
   const city = match.city;
-  const where = { city: { contains: city } };
+  const where = withActiveJobs({ city: { contains: city } });
 
   const [jobs, total, remote] = await Promise.all([
     prisma.job.findMany({
@@ -60,7 +61,7 @@ metaRouter.get('/cities/:slug', async (req, res) => {
       select: jobCardSelect,
     }),
     prisma.job.count({ where }),
-    prisma.job.count({ where: { ...where, isRemote: true } }),
+    prisma.job.count({ where: { AND: [where, { isRemote: true }] } }),
   ]);
 
   const siblings = rows
@@ -90,7 +91,7 @@ metaRouter.get('/cities/:slug', async (req, res) => {
 /** GET /api/companies — الشركات اللي عندها وظائف */
 metaRouter.get('/companies', async (_req, res) => {
   const companies = await prisma.company.findMany({
-    where: { jobs: { some: {} } },
+    where: { jobs: { some: activeJobWhere() } },
     orderBy: { jobs: { _count: 'desc' } },
     take: 60,
     select: {
@@ -98,7 +99,7 @@ metaRouter.get('/companies', async (_req, res) => {
       slug: true,
       industry: true,
       logoUrl: true,
-      _count: { select: { jobs: true } },
+      _count: { select: { jobs: { where: activeJobWhere() } } },
     },
   });
 
@@ -129,14 +130,14 @@ metaRouter.get('/companies/:slug', async (req, res) => {
 
   const [jobs, total, latestPostedAt] = await Promise.all([
     prisma.job.findMany({
-      where: { companyId: company.id },
+      where: withActiveJobs({ companyId: company.id }),
       orderBy: [{ score: 'desc' }, { postedAt: 'desc' }],
       take: 20,
       select: jobCardSelect,
     }),
-    prisma.job.count({ where: { companyId: company.id } }),
+    prisma.job.count({ where: withActiveJobs({ companyId: company.id }) }),
     prisma.job.findFirst({
-      where: { companyId: company.id, postedAt: { not: null } },
+      where: withActiveJobs({ companyId: company.id, postedAt: { not: null } }),
       orderBy: { postedAt: 'desc' },
       select: { postedAt: true },
     }),
@@ -156,6 +157,7 @@ metaRouter.get('/companies/:slug', async (req, res) => {
 metaRouter.get('/skills', async (_req, res) => {
   const rows = await prisma.jobSkill.groupBy({
     by: ['skillId'],
+    where: { job: { is: activeJobWhere() } },
     _count: { _all: true },
     orderBy: { _count: { skillId: 'desc' } },
     take: 40,
@@ -181,16 +183,23 @@ metaRouter.get('/stats', async (_req, res) => {
   const dayAgo = new Date(Date.now() - 86_400_000);
   const [jobs, companies, remote, withSalary, newToday, categories, sources, remoteRegions] =
     await Promise.all([
-    prisma.job.count(),
-    prisma.company.count(),
-    prisma.job.count({ where: { isRemote: true } }),
-    prisma.job.count({ where: { OR: [{ salaryMin: { not: null } }, { salaryMax: { not: null } }] } }),
-    prisma.job.count({ where: { createdAt: { gte: dayAgo } } }),
+    prisma.job.count({ where: activeJobWhere() }),
+    prisma.company.count({ where: { jobs: { some: activeJobWhere() } } }),
+    prisma.job.count({ where: { AND: [activeJobWhere(), { isRemote: true }] } }),
+    prisma.job.count({
+      where: {
+        AND: [
+          activeJobWhere(),
+          { OR: [{ salaryMin: { not: null } }, { salaryMax: { not: null } }] },
+        ],
+      },
+    }),
+    prisma.job.count({ where: { AND: [activeJobWhere(), { createdAt: { gte: dayAgo } }] } }),
     prisma.category.count(),
     prisma.source.findMany({ select: { key: true, name: true, lastRunAt: true, lastStatus: true } }),
     prisma.job.groupBy({
       by: ['remoteRegion'],
-      where: { isRemote: true, remoteRegion: { not: null } },
+      where: { isRemote: true, remoteRegion: { not: null }, AND: [activeJobWhere()] },
       _count: { _all: true },
     }),
   ]);

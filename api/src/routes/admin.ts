@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { env } from '../env';
 import { prisma } from '../db';
-import { runIngestion } from '../services/ingestion';
+import { runIngestion, runIngestionBatch } from '../services/ingestion';
+import { readIngestCursor } from '../services/ingestion/state';
 
 export const adminRouter = Router();
 
@@ -21,16 +22,60 @@ adminRouter.use((req, res, next) => {
   next();
 });
 
-/** POST /api/admin/ingest  { source?: string } */
+function positiveNumber(value: unknown): number | undefined {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : undefined;
+}
+
+/**
+ * POST /api/admin/ingest  { source?, mode?, maxMs?, maxJobs? }
+ *
+ * mode = "full" (الافتراضي): سحب كامل من كل المصادر — نفس السلوك القديم.
+ * mode = "batch": دفعة محدودة بالوقت والعدد، بتحفظ مكانها. ده اللي بيناديه
+ * الفنكشن المجدول على Netlify. بيرجع 409 لو فيه سحب تاني شغال.
+ */
 adminRouter.post('/ingest', async (req, res) => {
   const source = typeof req.body?.source === 'string' ? req.body.source : undefined;
+  const only = source ? [source] : undefined;
+  const mode = req.body?.mode === 'batch' ? 'batch' : 'full';
 
   try {
-    const results = await runIngestion({ only: source ? [source] : undefined });
+    if (mode === 'batch') {
+      const result = await runIngestionBatch({
+        only,
+        maxMs: positiveNumber(req.body?.maxMs),
+        maxJobs: positiveNumber(req.body?.maxJobs),
+        holder: `http:${req.ip ?? 'unknown'}:${Date.now()}`,
+      });
+      res.status(result.status === 'busy' ? 409 : 200).json({ data: result });
+      return;
+    }
+
+    const results = await runIngestion({ only });
     res.json({ data: results });
   } catch (error) {
     res.status(500).json({ error: 'ingest_failed', message: (error as Error).message });
   }
+});
+
+/** GET /api/admin/ingest/state — وصلنا لفين في الدورة الحالية؟ */
+adminRouter.get('/ingest/state', async (_req, res) => {
+  const [cursor, lease] = await Promise.all([
+    readIngestCursor(),
+    prisma.ingestLease.findUnique({ where: { key: 'ingest' } }),
+  ]);
+
+  res.json({
+    data: {
+      cursor,
+      running: Boolean(lease && lease.expiresAt.getTime() > Date.now()),
+      lease: lease
+        ? { holder: lease.holder, acquiredAt: lease.acquiredAt, expiresAt: lease.expiresAt }
+        : null,
+      jobTtlDays: env.jobTtlDays,
+      batch: { maxMs: env.ingest.batchMs, maxJobs: env.ingest.batchJobs },
+    },
+  });
 });
 
 /** GET /api/admin/sources — حالة كل مصدر */
