@@ -1,12 +1,110 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
+import { readEnv, stripTrailingSlash } from './core/runtime-env';
 
 /**
- * Server mode (مش Prerender) لأن صفحات الوظائف ديناميكية وبتتغير كل ساعات.
- * كل طلب بيترندر على السيرفر بـ HTML كامل → محتوى مفهرس + أول تحميل سريع.
+ * كل الصفحات بتترندر وقت البيلد وتطلع HTML ثابت.
+ *
+ * ليه مش SSR وقت الطلب؟ Netlify Edge Functions عندها 50 ملّي ثانية CPU لكل طلب
+ * (https://docs.netlify.com/build/edge-functions/limits/)، ورندر صفحة وظيفة عندنا
+ * بياخد ~46ms CPU على جهاز سريع. يعني أول كراولة من جوجل هتعدّي الحد.
+ * الرندر وقت البيلد مش بيكلّف CPU وقت الطلب خالص، وجودل بياخد HTML ثابت.
+ *
+ * قائمة الصفحات بتيجي من /sitemap.xml بتاع الـ API نفسه، فمفيش قائمة مكرّرة هنا.
  */
+
+/** صفحات مفيش فيها باراميتر. */
+const STATIC_ROUTES = [
+  '',
+  'jobs',
+  'cities',
+  'companies',
+  'articles',
+  'alerts',
+  'post-a-job',
+  'saved',
+  'how-we-collect',
+  'about',
+  'privacy',
+  'terms',
+  'contact',
+];
+
+/** أقصى عدد صفحات وظايف في البيلد الواحد، عشان وقت البيلد يفضل معقول. */
+const MAX_JOB_PAGES = Number(readEnv('PRERENDER_MAX_JOBS') ?? 4000);
+
+let sitemapCache: Promise<string[]> | null = null;
+
+function parseLocs(xml: string): string[] {
+  const paths: string[] = [];
+  for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    try {
+      paths.push(new URL(match[1].trim()).pathname.replace(/\/+$/, '') || '/');
+    } catch {
+      // لينك مش سليم — بنتجاهله
+    }
+  }
+  return paths;
+}
+
+/**
+ * مسارات الموقع من الـ sitemap. بنستدعيها مرة واحدة لكل بيلد.
+ * لو الـ API مش متاح بنرجّع قائمة فاضية وأقل صفحات بتترندر، والباقي بيتخدم
+ * من غير HTML ثابت — البيلد ميفشلش عشان مشكلة مؤقتة في الـ API.
+ */
+async function sitemapPaths(): Promise<string[]> {
+  if (!sitemapCache) {
+    sitemapCache = (async () => {
+      const api = readEnv('API_URL');
+      if (!api) {
+        console.warn(
+          '[prerender] API_URL مش متظبّط — مش هنقدر نجيب قائمة الصفحات من الـ sitemap، ' +
+            'فصفحات الوظايف مش هتترندر. ظبّطه في إعدادات البيلد.',
+        );
+        return [];
+      }
+      const url = `${stripTrailingSlash(api)}/sitemap.xml`;
+      try {
+        const response = await fetch(url, { headers: { accept: 'application/xml' } });
+        if (!response.ok) {
+          console.warn(`[prerender] sitemap رد بـ ${response.status} — صفحات الوظايف مش هتترندر`);
+          return [];
+        }
+        const paths = parseLocs(await response.text());
+        console.log(`[prerender] ${paths.length} مسار من الـ sitemap`);
+        return paths;
+      } catch (error) {
+        console.warn(`[prerender] فشل قراءة الـ sitemap: ${(error as Error).message}`);
+        return [];
+      }
+    })();
+  }
+  return sitemapCache;
+}
+
+/** باراميترز مسار زي /jobs/:slug مبنيّة على مسارات الـ sitemap. */
+function slugParams(prefix: string, limit = Infinity) {
+  return async (): Promise<Array<Record<string, string>>> => {
+    const needle = `/${prefix}/`;
+    const slugs = (await sitemapPaths())
+      .filter((path) => path.startsWith(needle) && path.length > needle.length)
+      .map((path) => decodeURIComponent(path.slice(needle.length)))
+      .filter((slug) => slug.length > 0 && !slug.includes('/'));
+    return slugs.slice(0, limit).map((slug) => ({ slug }));
+  };
+}
+
 export const serverRoutes: ServerRoute[] = [
+  ...STATIC_ROUTES.map<ServerRoute>((path) => ({ path, renderMode: RenderMode.Prerender })),
   {
-    path: '**',
-    renderMode: RenderMode.Server,
+    path: 'jobs/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: slugParams('jobs', MAX_JOB_PAGES),
   },
+  { path: 'category/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('category') },
+  { path: 'city/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('city') },
+  { path: 'company/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('company') },
+  { path: 'niche/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('niche') },
+  { path: 'articles/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('articles') },
+  // أي مسار تاني (وظيفة جديدة لسه ماترندرت، أو صفحة مش موجودة) بيترندر في المتصفح.
+  { path: '**', renderMode: RenderMode.Client },
 ];

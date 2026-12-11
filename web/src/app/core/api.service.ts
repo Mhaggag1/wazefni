@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, REQUEST, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { readEnv, stripTrailingSlash } from './runtime-env';
 import {
   Article,
   ArticleSummary,
@@ -24,6 +25,8 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly request = inject(REQUEST, { optional: true });
   private readonly base = this.resolveBase();
+  /** بنشتغل على السيرفر (بيلد/SSR) ولا في المتصفح؟ */
+  private readonly serverSide = !!this.request || !!readEnv('API_URL');
 
   /**
    * في المتصفح بنستخدم environment.apiUrl زي ما هو (نسبي في الإنتاج → نفس الدومين).
@@ -31,7 +34,14 @@ export class ApiService {
    */
   private resolveBase(): string {
     const base = environment.apiUrl;
-    if (!base.startsWith('/') || !this.request) return base.replace(/\/$/, '');
+    if (!base.startsWith('/')) return stripTrailingSlash(base);
+
+    // وقت البيلد (prerender) أو الـ SSR: عنوان الـ API من متغيّر البيئة لو موجود،
+    // عشان النداء يروح للـ API على طول بدل ما يلف على أصل الموقع.
+    const fromEnv = readEnv('API_URL');
+    if (fromEnv) return stripTrailingSlash(fromEnv) + stripTrailingSlash(base);
+
+    if (!this.request) return stripTrailingSlash(base);
     const origin = new URL(this.request.url).origin;
     return new URL(base, origin).toString().replace(/\/$/, '');
   }
@@ -47,7 +57,10 @@ export class ApiService {
 
   getJob(slug: string): Observable<JobDetail> {
     return this.http
-      .get<{ data: JobDetail }>(`${this.base}/jobs/${encodeURIComponent(slug)}`)
+      .get<{ data: JobDetail }>(`${this.base}/jobs/${encodeURIComponent(slug)}`, {
+        // وقت البيلد/الـ SSR: بلاش العدّاد يحسبها مشاهدة
+        headers: this.serverSide ? { 'x-wazefni-prerender': '1' } : {},
+      })
       .pipe(map((response) => response.data));
   }
 

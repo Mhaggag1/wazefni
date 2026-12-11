@@ -12,18 +12,10 @@ import {
 import { JobCard, JobDetail } from '../../core/models';
 import { SavedJobsService } from '../../core/saved-jobs.service';
 import { responseStatusSetter } from '../../core/response-status';
+import { buildJobPosting } from '../../core/job-jsonld';
 import { SeoService } from '../../core/seo.service';
 import { AdSlotComponent } from '../../shared/ad-slot/ad-slot';
 import { JobCardComponent } from '../../shared/job-card/job-card';
-import { environment } from '../../../environments/environment';
-
-const EMPLOYMENT_SCHEMA: Record<string, string> = {
-  'full-time': 'FULL_TIME',
-  'part-time': 'PART_TIME',
-  contract: 'CONTRACTOR',
-  internship: 'INTERN',
-  freelance: 'OTHER',
-};
 
 @Component({
   selector: 'app-job-detail',
@@ -155,61 +147,8 @@ export class JobDetailPage {
         description: (job.description || `${job.title} في ${job.company.name}`).slice(0, 155),
         path: `/jobs/${job.slug}`,
         type: 'job',
-        jsonLd: this.buildJsonLd(job),
+        jsonLd: buildJobPosting(job, this.seo.siteUrl),
       });
     });
-  }
-
-  private buildJsonLd(job: JobDetail): Record<string, unknown> {
-    const postedAt = job.postedAt ? new Date(job.postedAt) : new Date();
-    const validThrough = new Date(postedAt.getTime() + 30 * 86_400_000);
-
-    const jsonLd: Record<string, unknown> = {
-      '@context': 'https://schema.org',
-      '@type': 'JobPosting',
-      title: job.title,
-      description: job.description,
-      datePosted: postedAt.toISOString(),
-      validThrough: validThrough.toISOString(),
-      employmentType: EMPLOYMENT_SCHEMA[job.employmentType ?? ''] ?? 'FULL_TIME',
-      hiringOrganization: {
-        '@type': 'Organization',
-        name: job.company.name,
-        ...(job.company.logoUrl ? { logo: job.company.logoUrl } : {}),
-      },
-      directApply: false,
-      url: `${environment.siteUrl}/jobs/${job.slug}`,
-    };
-
-    if (job.city || job.country) {
-      jsonLd['jobLocation'] = {
-        '@type': 'Place',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: job.city ?? undefined,
-          addressCountry: job.country ?? undefined,
-        },
-      };
-    }
-
-    if (job.isRemote) {
-      jsonLd['jobLocationType'] = 'TELECOMMUTE';
-      jsonLd['applicantLocationRequirements'] = { '@type': 'Country', name: job.country ?? 'مصر' };
-    }
-
-    if (job.salaryMin || job.salaryMax) {
-      jsonLd['baseSalary'] = {
-        '@type': 'MonetaryAmount',
-        currency: job.currency ?? 'EGP',
-        value: {
-          '@type': 'QuantitativeValue',
-          ...(job.salaryMin ? { minValue: job.salaryMin } : {}),
-          ...(job.salaryMax ? { maxValue: job.salaryMax } : {}),
-          unitText: job.salaryPeriod === 'year' ? 'YEAR' : 'MONTH',
-        },
-      };
-    }
-
-    return jsonLd;
   }
 }

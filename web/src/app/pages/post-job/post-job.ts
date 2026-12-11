@@ -2,8 +2,62 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { SeoService } from '../../core/seo.service';
+import { WHATSAPP_DISPLAY, WHATSAPP_LINK } from '../../core/site-info';
 
 type State = 'idle' | 'sending' | 'done' | 'error';
+
+interface Plan {
+  name: string;
+  price: string;
+  period: string;
+  features: string[];
+  featured?: boolean;
+}
+
+/**
+ * الأسعار — PLACEHOLDER للمراجعة من صاحب الموقع.
+ *
+ * TODO(المالك): عدّل الأرقام/المدة/المميزات من هنا بس، والصفحة هتتحدّث لوحدها.
+ * القيم دي مقترحة للسوق المصري ومحتاجة تأكيد قبل ما تعتبر نهائية.
+ */
+const POSTING_PLANS: Plan[] = [
+  {
+    name: 'إعلان واحد',
+    price: '٧٥٠ ج.م',
+    period: 'لمدة ٣٠ يوم',
+    features: [
+      'صفحة إعلان كاملة بوصف منسّق',
+      'رابط تقديم مباشر لموقعكم',
+      'ظهور في البحث والتصنيفات',
+      'مراجعة يدوية قبل النشر',
+    ],
+  },
+  {
+    name: 'باقة ٥ إعلانات',
+    price: '٣٬٠٠٠ ج.م',
+    period: '٦٠٠ ج.م للإعلان',
+    featured: true,
+    features: [
+      'كل مميزات الإعلان الواحد',
+      '٥ إعلانات تستخدمهم في ٦٠ يوم',
+      'أولوية أعلى في ترتيب النتائج',
+    ],
+  },
+  {
+    name: 'إعلان مميز',
+    price: '١٬٥٠٠ ج.م',
+    period: 'تثبيت ١٤ يوم',
+    features: [
+      'تثبيت الإعلان في أول نتائج التصنيف',
+      'شارة "مميز" على الإعلان',
+      'ظهور في تنبيهات الوظائف',
+    ],
+  },
+];
+
+/** سطر واضح إن الأرقام مبدئية لحد ما المالك يأكدها */
+const PRICING_NOTE =
+  'الأسعار دي مبدئية والسعر النهائي بنأكده معاك قبل النشر. لو عندك عدد إعلانات مختلف أو محتاج باقة مخصّصة، كلّمنا على واتساب.';
 
 @Component({
   selector: 'app-post-job',
@@ -19,9 +73,42 @@ type State = 'idle' | 'sending' | 'done' | 'error';
         </nav>
         <h1>انشر وظيفة على وظّفني</h1>
         <p class="page-sub">
-          ابعتلنا تفاصيل الوظيفة، هنراجعها، وننشرها على الموقع مع رابط التقديم بتاعكم.
+          ابعتلنا تفاصيل الوظيفة، هنراجعها، وننشرها على الموقع مع رابط التقديم بتاعكم. الأسعار تحت،
+          وأي استفسار على واتساب.
         </p>
       </div>
+    </section>
+
+    <section class="container section">
+      <div class="section-head">
+        <div>
+          <h2>الأسعار</h2>
+          <p>بتدفع مقابل الإعلان بس — مفيش اشتراك شهري إجباري.</p>
+        </div>
+        <a class="head-action" [href]="whatsappLink" target="_blank" rel="noopener noreferrer">
+          كلّمنا على واتساب ←
+        </a>
+      </div>
+
+      <div class="plan-grid">
+        @for (plan of plans; track plan.name) {
+          <article class="panel plan" [class.plan-featured]="plan.featured">
+            <span class="eyebrow">{{ plan.featured ? 'الأكثر توفيرًا' : '' }}</span>
+            <h3>{{ plan.name }}</h3>
+            <p class="plan-price">
+              {{ plan.price }}
+              <span>{{ plan.period }}</span>
+            </p>
+            <ul class="plan-features">
+              @for (feature of plan.features; track feature) {
+                <li>{{ feature }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+
+      <p class="plan-note">{{ pricingNote }}</p>
     </section>
 
     <section class="container section">
@@ -134,6 +221,13 @@ type State = 'idle' | 'sending' | 'done' | 'error';
           <p class="note">
             النشر حاليًا بيتم بعد مراجعة يدوية لكل طلب، عشان نمنع الإعلانات الوهمية.
           </p>
+
+          <p class="aside-contact">
+            عندك سؤال قبل ما تبعت؟
+            <a [href]="whatsappLink" target="_blank" rel="noopener noreferrer">
+              كلّمنا على واتساب {{ whatsappDisplay }}
+            </a>
+          </p>
         </aside>
       </div>
     </section>
@@ -199,6 +293,92 @@ type State = 'idle' | 'sending' | 'done' | 'error';
       color: var(--faint);
     }
 
+    .aside-contact {
+      margin: var(--s4) 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .aside-contact a {
+      color: var(--brand-ink);
+      font-weight: 600;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s4);
+    }
+
+    .plan {
+      padding: var(--s5);
+      display: grid;
+      gap: var(--s2);
+      align-content: start;
+    }
+
+    .plan-featured {
+      border-color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan .eyebrow {
+      margin-bottom: 0;
+      justify-self: start;
+    }
+
+    /* الكروت اللي مش مميزة بتحتفظ بنفس المسافة عشان العناوين تفضل على خط واحد */
+    .plan .eyebrow:empty {
+      visibility: hidden;
+    }
+
+    .plan h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+    }
+
+    .plan-price {
+      margin: 0;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--s2);
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .plan-price span {
+      font-family: var(--font);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .plan-features {
+      margin: var(--s2) 0 0;
+      padding-inline-start: 1.1rem;
+      display: grid;
+      gap: 6px;
+      font-size: 0.8125rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .plan-features li::marker {
+      color: var(--brand);
+    }
+
+    .plan-note {
+      margin: var(--s4) 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
     @media (max-width: 860px) {
       .post-layout {
         grid-template-columns: 1fr;
@@ -207,12 +387,21 @@ type State = 'idle' | 'sending' | 'done' | 'error';
       .grid-2 {
         grid-template-columns: 1fr;
       }
+
+      .plan-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `,
 })
 export class PostJobPage {
   private readonly api = inject(ApiService);
   private readonly seo = inject(SeoService);
+
+  protected readonly plans = POSTING_PLANS;
+  protected readonly pricingNote = PRICING_NOTE;
+  protected readonly whatsappLink = WHATSAPP_LINK;
+  protected readonly whatsappDisplay = WHATSAPP_DISPLAY;
 
   protected readonly companyName = signal('');
   protected readonly contactName = signal('');
@@ -234,7 +423,8 @@ export class PostJobPage {
     effect(() => {
       this.seo.setPage({
         title: 'انشر وظيفة',
-        description: 'انشر إعلان وظيفة على وظّفني ووصّل لأكبر عدد من المتقدمين في مصر والخليج.',
+        description:
+          'انشر إعلان وظيفة على وظّفني: أسعار واضحة، مراجعة قبل النشر، ووصول لباحثين عن عمل في مصر والخليج.',
         path: '/post-a-job',
       });
     });

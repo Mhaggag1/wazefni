@@ -10,8 +10,11 @@ import { RouterLink } from '@angular/router';
 import { ConsentService } from '../../core/consent.service';
 
 /**
- * بانر موافقة الكوكيز — بيظهر مرة واحدة لحد ما المستخدم يختار.
- * مطلوب لتشغيل AdSense مع زوار EEA/UK، وكمان بيمنع تحميل سكربت الإعلانات قبل الموافقة.
+ * بانر الموافقة — بيظهر مرة واحدة لحد ما المستخدم يختار.
+ *
+ * النص بيوصف اللي الموقع بيعمله فعلاً: تخزين محلي ضروري (اختيار الموافقة، الوظائف
+ * المحفوظة، وقائمة "قدّمت عليها")، ومفيش أدوات تحليل. الإعلانات مش بتتحمّل قبل
+ * الموافقة، ومطلوبة لزوار EEA/UK لتشغيل AdSense.
  */
 @Component({
   selector: 'app-cookie-consent',
@@ -22,14 +25,16 @@ import { ConsentService } from '../../core/consent.service';
       <div class="cookie-bar" role="dialog" aria-label="إعدادات الكوكيز">
         <div class="container cookie-inner">
           <p>
-            بنستخدم كوكيز ضرورية لتشغيل الموقع، وكوكيز تحليلية/إعلانية لتحسين التجربة وعرض إعلانات
-            مناسبة. تقدر تقبل أو ترفض غير الضروري — التفاصيل في
+            مفيش كوكيز تحليلية على الموقع. اللي بنخزّنه على جهازك حاجات ضرورية بس: اختيارك هنا،
+            والوظائف اللي حفظتها، وقائمة الوظائف اللي علّمت إنك قدّمت عليها. الإعلانات مش بتتحمّل
+            قبل ما توافق — لو وافقت، إعلانات Google AdSense هي اللي بتظهر وبتقدر تحط كوكيز
+            الإعلانات بتاعتها. التفاصيل في
             <a routerLink="/privacy">سياسة الخصوصية</a>.
           </p>
           <div class="cookie-actions">
             <button class="btn btn-primary btn-sm" type="button" (click)="accept()">موافق</button>
             <button class="btn btn-ghost btn-sm" type="button" (click)="reject()">
-              رفض غير الضروري
+              رفض الإعلانات
             </button>
           </div>
         </div>
