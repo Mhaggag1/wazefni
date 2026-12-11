@@ -1,5 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { env } from './env';
+import { runAlertDigest } from './services/alerts';
 import { runIngestion } from './services/ingestion';
 
 let running = false;
@@ -17,10 +18,47 @@ export function startScheduler(): void {
 
   console.log(`[scheduler] ingestion scheduled: "${env.cron.schedule}"`);
 
+  startAlertDigest();
+
   // تشغيل أول مرة بعد الإقلاع (مش هيوقف السيرفر لو فشل)
   setTimeout(() => {
     void tick('startup');
   }, 1500);
+}
+
+/**
+ * الملخص اليومي لتنبيهات الإيميل.
+ *
+ * منفصل عن جدول السحب عن قصد: السحب كل ٦ ساعات، والملخص مرة واحدة في اليوم
+ * عشان الناس ما تتغرقش برسايل. ولو مزوّد الإرسال مش متظبّط، التشغيل بيفشل
+ * ويسجّل السبب — مفيش إرسال وهمي.
+ */
+function startAlertDigest(): void {
+  if (!env.alerts.digestEnabled) {
+    console.log('[scheduler] alert digest disabled');
+    return;
+  }
+  if (!cron.validate(env.alerts.digestCron)) {
+    console.warn(`[scheduler] invalid digest cron: "${env.alerts.digestCron}" — disabled`);
+    return;
+  }
+
+  cron.schedule(env.alerts.digestCron, () => void digestTick(), { timezone: env.alerts.digestTz });
+  console.log(
+    `[scheduler] alert digest scheduled: "${env.alerts.digestCron}" (${env.alerts.digestTz})`,
+  );
+}
+
+async function digestTick(): Promise<void> {
+  try {
+    const result = await runAlertDigest();
+    console.log(
+      `[alerts] digest: checked=${result.checked} sent=${result.sent} ` +
+        `skipped=${result.skipped} failed=${result.failed}`,
+    );
+  } catch (error) {
+    console.error('[alerts] digest failed:', (error as Error).message);
+  }
 }
 
 export function stopScheduler(): void {

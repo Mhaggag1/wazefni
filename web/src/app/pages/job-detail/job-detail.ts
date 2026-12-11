@@ -15,11 +15,12 @@ import { responseStatusSetter } from '../../core/response-status';
 import { buildJobPosting } from '../../core/job-jsonld';
 import { SeoService } from '../../core/seo.service';
 import { AdSlotComponent } from '../../shared/ad-slot/ad-slot';
+import { AlertCaptureComponent } from '../../shared/alert-capture/alert-capture';
 import { JobCardComponent } from '../../shared/job-card/job-card';
 
 @Component({
   selector: 'app-job-detail',
-  imports: [RouterLink, JobCardComponent, AdSlotComponent],
+  imports: [RouterLink, JobCardComponent, AdSlotComponent, AlertCaptureComponent],
   templateUrl: './job-detail.html',
   styleUrl: './job-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

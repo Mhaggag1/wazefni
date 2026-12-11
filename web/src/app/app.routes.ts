@@ -128,6 +128,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/static/static-page').then((m) => m.StaticPage),
   },
   {
+    // لوحة تحكم خاصة: مفيش prerender ولا فهرسة، والبيانات جاية من الـ API بالتوكن
+    path: 'admin',
+    title: 'لوحة التحكم',
+    loadComponent: () => import('./pages/admin/admin').then((m) => m.AdminPage),
+  },
+  {
     path: '**',
     title: 'الصفحة غير موجودة',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),

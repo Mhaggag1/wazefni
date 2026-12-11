@@ -115,8 +115,15 @@ ${entries
 /** GET /robots.txt */
 seoRouter.get('/robots.txt', (_req, res) => {
   res.type('text/plain').send(
-    ['User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${env.siteUrl}/sitemap.xml`, ''].join(
-      '\n',
-    ),
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /api/',
+      // لوحة التحكم مش للفهرسة — البيانات نفسها محمية بالتوكن
+      'Disallow: /admin',
+      '',
+      `Sitemap: ${env.siteUrl}/sitemap.xml`,
+      '',
+    ].join('\n'),
   );
 });

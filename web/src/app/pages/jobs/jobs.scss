@@ -131,3 +131,9 @@
     display: grid;
   }
 }
+
+/* فورم التنبيه اللي بيظهر جوه حالة "مفيش نتائج" */
+.empty-alert {
+  margin-top: var(--s4);
+  text-align: start;
+}

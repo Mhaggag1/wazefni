@@ -150,19 +150,69 @@ model Article {
 }
 
 /// تنبيه وظائف بالإيميل — زائر بيسجّل اهتمامه بنوع وظيفة
+///
+/// التسجيل مش تنبيه فعّال قبل ما صاحبه يأكّد من الإيميل (double opt-in)،
+/// والتوكن اللي في الرابط هو إثبات إن اللي ضغط هو نفسه اللي عنده الإيميل.
 model JobAlert {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   email          String
   q              String?
   city           String?
   category       String?
   employmentType String?
-  remote         Boolean  @default(false)
-  confirmed      Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  remote         Boolean   @default(false)
+
+  /// pending | confirmed | unsubscribed
+  status         String    @default("pending")
+  /// توكن عشوائي بيتحط في رابط التأكيد ورابط إلغاء الاشتراك
+  token          String    @unique
+
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  /// آخر مرة اتبعت فيها ملخص — منه بنحسب الوظائف الجديدة اللي تتحسب
+  lastSentAt     DateTime?
+  lastCheckedAt  DateTime?
+  sendCount      Int       @default(0)
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  deliveries AlertDelivery[]
 
   @@index([email])
+  @@index([status])
   @@index([createdAt])
+}
+
+/// كل وظيفة اتبعتت لتنبيه معيّن — بتمنع إن نفس الوظيفة تتبعت مرتين
+model AlertDelivery {
+  id      String   @id @default(cuid())
+  alertId String
+  alert   JobAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  jobId   String
+  sentAt  DateTime @default(now())
+
+  @@unique([alertId, jobId])
+  @@index([alertId, sentAt])
+}
+
+/// سجل كل تشغيل للسحب — لوحة التحكم بتقرأ منه آخر تشغيل ومدته ونتيجته
+model IngestRun {
+  id         String    @id @default(cuid())
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  durationMs Int?
+  ok         Boolean   @default(false)
+  created    Int       @default(0)
+  updated    Int       @default(0)
+  duplicates Int       @default(0)
+  errors     Int       @default(0)
+  /// JSON: نتيجة كل مصدر على حدة
+  detail     String?
+  error      String?
+  trigger    String    @default("cron")
+
+  @@index([startedAt])
 }
 
 /// طلب نشر وظيفة من شركة — بيتجمّع للمراجعة اليدوية

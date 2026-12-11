@@ -125,6 +125,14 @@
           </ul>
         </div>
 
+        <app-alert-capture
+          [compact]="true"
+          heading="وظائف زي دي توصلك بالإيميل؟"
+          [city]="data.city ?? ''"
+          [category]="data.category?.slug ?? ''"
+          [remote]="data.isRemote"
+        />
+
         <div class="side-block">
           <h3>الشركة</h3>
           <p class="company-name"><bdi>{{ data.company.name }}</bdi></p>

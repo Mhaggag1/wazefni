@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -19,6 +19,7 @@ import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent';
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly consent = inject(ConsentService);
 
   protected readonly menuOpen = signal(false);
@@ -30,7 +31,12 @@ export class App {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe(() => {
+        this.menuOpen.set(false);
+        // لما بانر الكوكيز ظاهر، السكرول بيحصل جوه app-root مش في النافذة،
+        // فبنرجّع الصفحة الجديدة لأولها بنفسنا (Angular بيرجّع النافذة بس).
+        this.host.nativeElement.scrollTo({ top: 0 });
+      });
   }
 
   protected toggleMenu(): void {

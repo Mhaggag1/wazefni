@@ -179,3 +179,50 @@ export interface HomeData {
   categories: Category[];
   articles: ArticleSummary[];
 }
+
+export interface AdminSourceRow {
+  key: string;
+  name: string;
+  enabled: boolean;
+  jobs: number;
+  lastRunAt: string | null;
+  lastStatus: string | null;
+  lastError: string | null;
+}
+
+export interface AdminIngestSource {
+  source: string;
+  status: string;
+  fetched: number;
+  created: number;
+  updated: number;
+  duplicates: number;
+  skipped: number;
+  errors: number;
+  durationMs: number;
+  message: string | null;
+}
+
+export interface AdminIngestRun {
+  id: string;
+  startedAt: string;
+  finishedAt: string | null;
+  durationMs: number | null;
+  ok: boolean;
+  created: number;
+  updated: number;
+  duplicates: number;
+  errors: number;
+  trigger: string;
+  error: string | null;
+  sources: AdminIngestSource[] | null;
+}
+
+export interface AdminStats {
+  generatedAt: string;
+  jobs: { total: number; newToday: number; expired: number; stale: number };
+  companies: { total: number };
+  sources: AdminSourceRow[];
+  alerts: { pending: number; confirmed: number; unsubscribed: number; sentToday: number };
+  ingest: { lastRun: AdminIngestRun | null };
+}

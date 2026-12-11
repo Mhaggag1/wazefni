@@ -183,6 +183,15 @@
           <strong>مفيش وظائف مطابقة للفلاتر دي</strong>
           <p>جرّب تشيل بعض الفلاتر أو تدوّر بمصطلح أعم.</p>
           <button class="btn btn-soft btn-sm" type="button" (click)="reset()">مسح الفلاتر</button>
+          <div class="empty-alert">
+            <app-alert-capture
+              heading="نبلغك أول ما ينزل حاجة مطابقة؟"
+              [q]="filters().q"
+              [city]="filters().city"
+              [category]="filters().category"
+              [remote]="filters().remote"
+            />
+          </div>
         } @else {
           <strong>مفيش وظائف منشورة دلوقتي</strong>
           <p>بنعرض الإعلانات اللي بتيجي من المصادر بس — أول ما تنزل وظائف حقيقية هتلاقيها هنا.</p>
@@ -199,6 +208,15 @@
         [page]="page()"
         [totalPages]="totalPages()"
         (pageChange)="changePage($event)"
+      />
+
+      <app-alert-capture
+        [compact]="true"
+        heading="عايز الوظائف الجديدة توصلك بالإيميل؟"
+        [q]="filters().q"
+        [city]="filters().city"
+        [category]="filters().category"
+        [remote]="filters().remote"
       />
 
       <app-ad-slot placement="jobs" />

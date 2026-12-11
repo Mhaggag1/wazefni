@@ -627,3 +627,19 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- بانر الكوكيز ---------- */
+/*
+  البانر ثابت في آخر الشاشة، فمش بياخد مساحة من الـ layout. عشان ما يغطّيش أي
+  محتوى، الصفحة كلها بتتسكرول جوه app-root اللي طوله = الشاشة ناقص البانر،
+  والبانر بيقعد في المساحة الفاضية تحته. المتغيّر بيتحدّث من مكوّن البانر نفسه
+  بطول البانر الفعلي (بيتغيّر لما النص يلف على الموبايل).
+*/
+app-root.has-consent-bar {
+  height: calc(100vh - var(--consent-bar-height, 0px));
+  height: calc(100dvh - var(--consent-bar-height, 0px));
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}

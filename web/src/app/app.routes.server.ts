@@ -105,6 +105,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'company/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('company') },
   { path: 'niche/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('niche') },
   { path: 'articles/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('articles') },
+  // لوحة التحكم: في المتصفح بس — مفيش HTML مترندر في البيلد، عشان ماتبقى ملف
+  // ثابت متاح للعامة ومعاه أي بيانات.
+  { path: 'admin', renderMode: RenderMode.Client },
   // أي مسار تاني (وظيفة جديدة لسه ماترندرت، أو صفحة مش موجودة) بيترندر في المتصفح.
   { path: '**', renderMode: RenderMode.Client },
 ];
