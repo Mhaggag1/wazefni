@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { readEnv, stripTrailingSlash } from './runtime-env';
 import {
+  AdminStats,
   Article,
   ArticleSummary,
   Category,
@@ -94,9 +95,36 @@ export class ApiService {
       .pipe(map((response) => response.data));
   }
 
-  createAlert(payload: Record<string, unknown>): Observable<{ id: string }> {
+  /** التنبيهات مفعّلة ولا لسه؟ (بيحدد نعرض فورم التسجيل ولا لأ) */
+  getAlertsStatus(): Observable<{ enabled: boolean; provider: string }> {
     return this.http
-      .post<{ data: { id: string } }>(`${this.base}/alerts`, payload)
+      .get<{ data: { enabled: boolean; provider: string } }>(`${this.base}/alerts/status`)
+      .pipe(map((response) => response.data));
+  }
+
+  createAlert(payload: Record<string, unknown>): Observable<{ state: string; id: string }> {
+    return this.http
+      .post<{ data: { state: string; id: string } }>(`${this.base}/alerts`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  /**
+   * رابط POST بتاع فورم التنبيه — بيشتغل كمان من غير جافاسكريبت.
+   *
+   * مقصود إنه يفضل نسبي في الإنتاج (/api/alerts): الصفحة المترندرة بتخدم من
+   * دومين الموقع، والـ /api بيتحوّل للـ API من إعدادات السايت. لو استخدمنا
+   * عنوان الـ API المطلق وقت البيلد كان الفورم قفز بدومين تاني.
+   */
+  alertsActionUrl(): string {
+    return `${environment.apiUrl}/alerts`;
+  }
+
+  /** لوحة التحكم — التوكن بيتبعت في الهيدر، مش في الـ URL */
+  getAdminStats(token: string): Observable<AdminStats> {
+    return this.http
+      .get<{ data: AdminStats }>(`${this.base}/admin/stats`, {
+        headers: { 'x-admin-token': token },
+      })
       .pipe(map((response) => response.data));
   }
 

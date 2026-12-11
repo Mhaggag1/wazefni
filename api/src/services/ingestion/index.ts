@@ -43,6 +43,8 @@ export interface SourceRunResult {
 export interface RunOptions {
   only?: string[];
   prune?: boolean;
+  /** إيه اللي شغّل السحب: cron (مجدول) أو admin (يدوي من اللوحة) */
+  trigger?: string;
   /** مصادر جاهزة — للاختبار والقياس من غير ما نلمس ALL_SOURCES */
   sources?: JobSource[];
 }
@@ -120,18 +122,78 @@ async function markSource(
   });
 }
 
-/** تشغيل كامل: كل الوظائف من كل المصادر الجاهزة */
+/**
+ * تشغيل السحب. كل تشغيل بيتسجّل في IngestRun — منه لوحة التحكم بتقرأ
+ * آخر تشغيل ومدته ونتيجته، ومن غير سجل مش ممكن نقول "السحب شغال" بثقة.
+ */
 export async function runIngestion(options: RunOptions = {}): Promise<SourceRunResult[]> {
   const sources = options.sources ?? selectSources(options.only);
   const caches = new IngestCaches();
   const results: SourceRunResult[] = [];
+  const startedAt = Date.now();
 
-  for (const source of sources) {
-    results.push(await runSourceFull(source, caches));
+  // لو التسجيل نفسه فشل، السحب بيكمّل — السجل مش أهم من الشغل
+  const run = await prisma.ingestRun
+    .create({ data: { trigger: options.trigger ?? 'cron' } })
+    .catch(() => null);
+
+  try {
+    for (const source of sources) {
+      results.push(await runSourceFull(source, caches));
+    }
+
+    if (options.prune !== false) {
+      await pruneStaleJobs();
+    }
+  } catch (error) {
+    if (run) {
+      await prisma.ingestRun
+        .update({
+          where: { id: run.id },
+          data: {
+            finishedAt: new Date(),
+            durationMs: Date.now() - startedAt,
+            ok: false,
+            error: (error as Error).message,
+          },
+        })
+        .catch(() => {});
+    }
+    throw error;
   }
 
-  if (options.prune !== false) {
-    await pruneStaleJobs();
+  if (run) {
+    const sum = (key: 'created' | 'updated' | 'duplicates' | 'errors') =>
+      results.reduce((total, item) => total + item[key], 0);
+
+    await prisma.ingestRun
+      .update({
+        where: { id: run.id },
+        data: {
+          finishedAt: new Date(),
+          durationMs: Date.now() - startedAt,
+          ok: results.every((item) => item.status !== 'error'),
+          created: sum('created'),
+          updated: sum('updated'),
+          duplicates: sum('duplicates'),
+          errors: sum('errors'),
+          detail: JSON.stringify(
+            results.map((item) => ({
+              source: item.source,
+              status: item.status,
+              fetched: item.fetched,
+              created: item.created,
+              updated: item.updated,
+              duplicates: item.duplicates,
+              skipped: item.skipped,
+              errors: item.errors,
+              durationMs: item.durationMs,
+              message: item.message ?? null,
+            })),
+          ),
+        },
+      })
+      .catch(() => {});
   }
 
   return results;

@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './env';
 import { adminRouter } from './routes/admin';
+import { alertsRouter } from './routes/alerts';
 import { articlesRouter } from './routes/articles';
 import { engageRouter } from './routes/engage';
 import { jobsRouter } from './routes/jobs';
@@ -27,6 +28,8 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '1mb' }));
+  // فورم التنبيهات بيتبعت من غير جافاسكريبت كمان، فبنقرا application/x-www-form-urlencoded
+  app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 
   // لوج بسيط للطلبات — يفيد جدًا في معرفة الواجهة بتطلب إيه
   app.use((req, res, next) => {
@@ -46,6 +49,7 @@ export function createApp() {
   app.use('/api/articles', articlesRouter);
   app.use('/api', metaRouter);
   app.use('/api', engageRouter);
+  app.use('/api', alertsRouter);
   app.use('/api/admin', adminRouter);
 
   // robots.txt + sitemap.xml على الجذر

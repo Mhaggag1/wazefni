@@ -45,6 +45,12 @@
   to = "/index.csr.html"
   status = 200
 
+# لوحة التحكم: صفحة بترندر في المتصفح (مفيش HTML ثابت ليها في البيلد)
+[[redirects]]
+  from = "/admin"
+  to = "/index.csr.html"
+  status = 200
+
 [[redirects]]
   from = "/articles/*"
   to = "/index.csr.html"

@@ -64,6 +64,39 @@ export const env = {
     leaseMinutes: num(process.env.INGEST_LEASE_MINUTES, 20),
   },
 
+  /**
+   * إرسال الإيميل. مفيش مزوّد متظبّط = مفيش إرسال خالص، والكود بيقول ده صريح
+   * بدل ما يدّعي إنه بعت. المزوّد لازم يكون حساب باسم الموقع نفسه، مش حساب شخصي.
+   */
+  mail: {
+    provider: (process.env.MAIL_PROVIDER ?? 'none').trim().toLowerCase(),
+    apiKey: process.env.MAIL_API_KEY ?? '',
+    /** عنوان المرسل — لازم يكون على دومين متأكد منه عند المزوّد */
+    from: process.env.MAIL_FROM ?? '',
+    replyTo: process.env.MAIL_REPLY_TO ?? '',
+    /** تجاوز عنوان الـ API — للاختبار المحلي بس */
+    apiBaseUrl: (process.env.MAIL_API_BASE_URL ?? '').replace(/\/$/, ''),
+    /** سقف الرسائل في اليوم — حماية من كوتة/فاتورة غير متوقعة */
+    dailyLimit: num(process.env.MAIL_DAILY_LIMIT, 200),
+  },
+
+  alerts: {
+    /** أصل روابط التأكيد وإلغاء الاشتراك — لازم يكون عنوان عام يوصل للـ API */
+    publicBaseUrl: (
+      process.env.API_PUBLIC_URL ??
+      process.env.SITE_URL ??
+      'http://localhost:4000'
+    ).replace(/\/$/, ''),
+    /** الملخص اليومي */
+    digestEnabled: (process.env.ALERT_DIGEST_ENABLED ?? 'true') === 'true',
+    digestCron: process.env.ALERT_DIGEST_CRON ?? '0 7 * * *',
+    digestTz: process.env.ALERT_DIGEST_TZ ?? 'Africa/Cairo',
+    /** أقصى عدد تنبيهات للإيميل الواحد */
+    maxPerEmail: num(process.env.ALERT_MAX_PER_EMAIL, 5),
+    /** أقصى عدد وظائف في الرسالة الواحدة */
+    maxJobsPerDigest: num(process.env.ALERT_MAX_JOBS, 8),
+  },
+
   adzuna: {
     appId: process.env.ADZUNA_APP_ID ?? '',
     appKey: process.env.ADZUNA_APP_KEY ?? '',

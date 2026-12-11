@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { ApiService } from '../../core/api.service';
 import { Category, CityCount } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
@@ -20,21 +21,33 @@ type State = 'idle' | 'sending' | 'done' | 'error';
         </nav>
         <h1>تنبيهات الوظائف</h1>
         <p class="page-sub">
-          سجّل إيميلك وحدّد نوع الوظيفة اللي بتدوّر عليها، وهنبلغك أول ما إعلان مناسب ينزل.
+          حدّد اللي بتدوّر عليه، وأول ما ينزل إعلان مطابق هتوصلك رسالة واحدة فيها أحدث الوظائف.
         </p>
       </div>
     </section>
 
     <section class="container section">
       <div class="alerts-layout">
-        <form class="panel panel-pad form" (submit)="submit($event)">
-          @if (state() === 'done') {
-            <div class="alert alert-success">
-              تمام، سجّلنا طلبك. هنبلغك على <strong>{{ email() }}</strong> أول ما ينزل إعلان مطابق.
+        <form class="panel panel-pad form" [action]="actionUrl" method="post" (submit)="submit($event)">
+          @if (!enabled()) {
+            <div class="alert" role="status">
+              تنبيهات الإيميل مش مفعّلة دلوقتي. بنجهّز خدمة الإرسال، ولحد ما تبقى جاهزة
+              مفيش تسجيل بيتم — عشان مانحتفظش بإيميلات من غير ما نقدر نخدمها.
             </div>
           }
+
+          @if (state() === 'done') {
+            <div class="alert alert-success" role="status">
+              <strong>شوف إيميلك</strong>
+              <p>
+                بعتنالك رسالة تأكيد على <bdi dir="ltr">{{ email() }}</bdi>. افتحها واضغط على
+                «أكّد التنبيه» — ومش هنبعتلك أي تنبيه قبل ما تأكّد.
+              </p>
+            </div>
+          }
+
           @if (state() === 'error') {
-            <div class="alert alert-danger">{{ errorMessage() }}</div>
+            <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
           }
 
           <div class="field">
@@ -46,6 +59,8 @@ type State = 'idle' | 'sending' | 'done' | 'error';
               name="email"
               dir="ltr"
               required
+              maxlength="160"
+              autocomplete="email"
               [value]="email()"
               (input)="email.set($any($event.target).value)"
               placeholder="name@example.com"
@@ -60,6 +75,7 @@ type State = 'idle' | 'sending' | 'done' | 'error';
               type="text"
               name="q"
               dir="auto"
+              maxlength="120"
               [value]="q()"
               (input)="q.set($any($event.target).value)"
               placeholder="مثال: محاسب، Angular، تسويق"
@@ -72,6 +88,7 @@ type State = 'idle' | 'sending' | 'done' | 'error';
               <select
                 id="alert-city"
                 class="select"
+                name="city"
                 [value]="city()"
                 (change)="city.set($any($event.target).value)"
               >
@@ -87,6 +104,7 @@ type State = 'idle' | 'sending' | 'done' | 'error';
               <select
                 id="alert-category"
                 class="select"
+                name="category"
                 [value]="category()"
                 (change)="category.set($any($event.target).value)"
               >
@@ -98,17 +116,25 @@ type State = 'idle' | 'sending' | 'done' | 'error';
             </div>
           </div>
 
+          <!-- مش متعَلّم قبل كده، ومش شرط — الاشتراك نفسه هو الموافقة، والتأكيد من الإيميل -->
           <label class="checkbox">
-            <input type="checkbox" [checked]="remote()" (change)="remote.set(!remote())" />
-            <span>وظائف عن بُعد فقط</span>
+            <input
+              type="checkbox"
+              name="remote"
+              value="on"
+              [checked]="remote()"
+              (change)="remote.set(!remote())"
+            />
+            <span>وظائف عن بُعد بس</span>
           </label>
 
-          <button class="btn btn-primary" type="submit" [disabled]="state() === 'sending'">
+          <button class="btn btn-primary" type="submit" [disabled]="state() === 'sending' || !enabled()">
             {{ state() === 'sending' ? 'جاري التسجيل...' : 'فعّل التنبيه' }}
           </button>
 
           <p class="note">
-            بنستخدم إيميلك للتنبيهات بس. تقدر تطلب إلغاء الاشتراك في أي وقت من
+            هنبعتلك رسالة تأكيد الأول، ومش هتوصلك تنبيهات قبل ما تأكّد. رسايل تنبيهات الوظائف
+            بس، وتقدر تلغي الاشتراك من أي رسالة. التفاصيل في
             <a routerLink="/privacy">سياسة الخصوصية</a>.
           </p>
         </form>
@@ -117,11 +143,11 @@ type State = 'idle' | 'sending' | 'done' | 'error';
           <h2>إزاي بيشتغل؟</h2>
           <ol class="steps">
             <li>بتكتب إيميلك وتحدّد اللي بتدوّر عليه.</li>
-            <li>بنطابق الإعلانات الجديدة مع طلبك أول ما تنزل من المصادر.</li>
-            <li>بتوصلك رسالة فيها الوظائف المطابقة ورابط التقديم.</li>
+            <li>بيوصلك إيميل تأكيد — من غير تأكيد مفيش تنبيهات.</li>
+            <li>بعد كده، أول ما تنزل وظائف مطابقة بيوصلك ملخص واحد بأحدثها ورابط التقديم.</li>
           </ol>
           <p class="note">
-            الإرسال بيبدأ بعد ما نفعّل الخدمة — التسجيل دلوقتي بيحفظ طلبك في قائمة الانتظار.
+            مفيش رسايل تسويقية ومفيش مشاركة لإيميلك مع حد. تقدر تلغي الاشتراك بضغطة من أي رسالة.
           </p>
         </aside>
       </div>
@@ -167,6 +193,10 @@ type State = 'idle' | 'sending' | 'done' | 'error';
       color: var(--faint);
     }
 
+    .alert-success p {
+      margin: 6px 0 0;
+    }
+
     .side h2 {
       font-size: 1rem;
       margin: 0 0 var(--s3);
@@ -208,23 +238,31 @@ export class AlertsPage {
 
   protected readonly state = signal<State>('idle');
   protected readonly errorMessage = signal('');
+  protected readonly enabled = signal(environment.alertsEnabled);
+  protected readonly actionUrl = this.api.alertsActionUrl();
 
   constructor() {
     effect(() => {
       this.seo.setPage({
         title: 'تنبيهات الوظائف',
         description:
-          'سجّل إيميلك وهنبلغك أول ما ينزل إعلان وظيفة مطابق للي بتدوّر عليه — مجانًا.',
+          'سجّل إيميلك وهنبلغك أول ما ينزل إعلان وظيفة مطابق للي بتدوّر عليه — مجانًا، وتقدر تلغي الاشتراك في أي وقت.',
         path: '/alerts',
       });
     });
 
     this.api.getCities().subscribe({ next: (rows) => this.cities.set(rows), error: () => {} });
     this.api.getCategories().subscribe({ next: (rows) => this.categories.set(rows), error: () => {} });
+    this.api.getAlertsStatus().subscribe({
+      next: (status) => this.enabled.set(status.enabled),
+      error: () => {},
+    });
   }
 
   protected submit(event: Event): void {
     event.preventDefault();
+    if (!this.enabled()) return;
+
     if (!this.email().includes('@')) {
       this.state.set('error');
       this.errorMessage.set('اكتب إيميل صحيح.');
@@ -241,11 +279,21 @@ export class AlertsPage {
         remote: this.remote(),
       })
       .subscribe({
-        next: () => this.state.set('done'),
-        error: () => {
+        next: () => {
+          this.state.set('done');
+          this.errorMessage.set('');
+        },
+        error: (error: { status?: number }) => {
           this.state.set('error');
-          this.errorMessage.set('حصلت مشكلة في التسجيل. جرّب تاني بعد شوية.');
+          this.errorMessage.set(this.messageFor(error?.status));
         },
       });
+  }
+
+  private messageFor(status?: number): string {
+    if (status === 503) return 'تنبيهات الإيميل مش مفعّلة دلوقتي. بنشتغل عليها.';
+    if (status === 409) return 'الإيميل ده عليه تنبيهات كتير بالفعل.';
+    if (status === 429) return 'جرّبت كذا مرة في وقت قصير. استنى شوية وجرّب تاني.';
+    return 'حصلت مشكلة في التسجيل. جرّب تاني بعد شوية.';
   }
 }

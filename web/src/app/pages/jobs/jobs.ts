@@ -8,6 +8,7 @@ import { formatNumber, employmentLabel } from '../../core/format';
 import { Category, CityCount, JobListResponse } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
 import { AdSlotComponent } from '../../shared/ad-slot/ad-slot';
+import { AlertCaptureComponent } from '../../shared/alert-capture/alert-capture';
 import { JobCardComponent } from '../../shared/job-card/job-card';
 import { PaginationComponent } from '../../shared/pagination/pagination';
 
@@ -71,7 +72,7 @@ const REMOTE_REGION_OPTIONS = [
 
 @Component({
   selector: 'app-jobs',
-  imports: [RouterLink, JobCardComponent, PaginationComponent, AdSlotComponent],
+  imports: [RouterLink, JobCardComponent, PaginationComponent, AdSlotComponent, AlertCaptureComponent],
   templateUrl: './jobs.html',
   styleUrl: './jobs.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
