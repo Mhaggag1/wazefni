@@ -2,15 +2,20 @@
 #
 # الموقع بيطلع HTML ثابت وقت البيلد (prerender) — كل صفحة وظيفة وكل صفحة تصنيف
 # ومدينة وشركة ليها ملف HTML جاهز، فجوجل بتاخد محتوى كامل من غير أي رندر وقت الطلب.
-# الـ API على سيرفس منفصلة، والمسارات /api و /sitemap.xml و /robots.txt بتتحوّل
-# عليها من إعدادات السايت زي ما هي.
+# الـ API نفسه بيشتغل جوه نفس السايت عن طريق Netlify Server
+# (netlify/server/index.mjs)، والمسارات /api و /sitemap.xml و /robots.txt
+# بتتوجّه عليه.
 
 [build]
-  command = "npm --prefix web ci --no-audit --no-fund && npm --prefix web run build"
+  # الـ API بيتبني الأول (Prisma على سكيما Postgres + tsc)، وبعدين الويب.
+  # netlify/server/index.mjs بيشغّل api/dist/app.js كسيرفر، فالبيلد لازم يسبقه.
+  command = "npm --prefix api ci --no-audit --no-fund && npm --prefix api run db:pg:generate && npm --prefix api run build && npm --prefix web ci --no-audit --no-fund && npm --prefix web run build"
   publish = "web/dist/web/browser"
 
 [build.environment]
   NODE_VERSION = "22"
+  # الويب بيـprerender وقت البيلد عن طريق الـ API نفسه (نفس الدومين).
+  API_URL = "https://wazefni.netlify.app"
 
 # السحب اليومي المجدول: الفنكشن في netlify/functions/ingest-scheduled.mjs
 # وبتنده الـ API اللي بيعمل السحب الفعلي. الجدول مكتوب جوه الفنكشن نفسها

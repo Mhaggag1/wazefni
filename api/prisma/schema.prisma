@@ -3,6 +3,7 @@
 
 generator client {
   provider      = "prisma-client-js"
+  // native للسيرفر المحلي، و rhel-openssl-3.0.x لدالة Netlify (AWS Lambda / Amazon Linux 2023)
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
