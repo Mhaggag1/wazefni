@@ -32,6 +32,16 @@ const STATIC_ROUTES = [
 /** أقصى عدد صفحات وظايف في البيلد الواحد، عشان وقت البيلد يفضل معقول. */
 const MAX_JOB_PAGES = Number(readEnv('PRERENDER_MAX_JOBS') ?? 4000);
 
+/**
+ * أقصى عدد صفحات لكل مجموعة مسارات تانية (مدينة / شركة / تصنيف / تخصص×مدينة / مقال).
+ *
+ * ليه؟ الـ sitemap بيرجّع كل صفحات الموقع، وكل صفحة بتترندر بطلب للـ API.
+ * من غير سقف، البيلد بيعدّي آلاف الصفحات ويقعد دقايق طويلة — وأغلبها بتتغيّر
+ * كل يوم مع السحب. السقف ده بيخلّي البيلد في حدود دقيقة، والباقي بيتخدم
+ * client-side أو من الـ redirects في netlify.toml.
+ */
+const MAX_GROUP_PAGES = Number(readEnv('PRERENDER_MAX_PAGES') ?? 400);
+
 let sitemapCache: Promise<string[]> | null = null;
 
 function parseLocs(xml: string): string[] {
@@ -89,7 +99,7 @@ async function sitemapPaths(): Promise<string[]> {
  */
 const COMBO_PREFIX = '/وظائف/';
 
-function comboParams() {
+function comboParams(limit = Infinity) {
   return async (): Promise<Array<Record<string, string>>> => {
     const combos: Array<Record<string, string>> = [];
     for (const path of await sitemapPaths()) {
@@ -99,7 +109,7 @@ function comboParams() {
       if (!specialty || !city) continue;
       combos.push({ specialty, city });
     }
-    return combos;
+    return combos.slice(0, limit);
   };
 }
 
@@ -130,17 +140,33 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
     getPrerenderParams: slugParams('jobs', MAX_JOB_PAGES),
   },
-  { path: 'category/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('category') },
-  { path: 'city/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('city') },
-  { path: 'company/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('company') },
+  {
+    path: 'category/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: slugParams('category', MAX_GROUP_PAGES),
+  },
+  { path: 'city/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('city', MAX_GROUP_PAGES) },
+  {
+    path: 'company/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: slugParams('company', MAX_GROUP_PAGES),
+  },
   {
     // صفحات تخصص×مدينة — اللي في الـ sitemap بس (يعني اللي فيها وظايف فعلًا)
     path: 'وظائف/:specialty/:city',
     renderMode: RenderMode.Prerender,
-    getPrerenderParams: comboParams(),
+    getPrerenderParams: comboParams(MAX_GROUP_PAGES),
   },
-  { path: 'niche/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('niche') },
-  { path: 'articles/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugParams('articles') },
+  {
+    path: 'niche/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: slugParams('niche', MAX_GROUP_PAGES),
+  },
+  {
+    path: 'articles/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: slugParams('articles', MAX_GROUP_PAGES),
+  },
   // لوحة التحكم: في المتصفح بس — مفيش HTML مترندر في البيلد، عشان ماتبقى ملف
   // ثابت متاح للعامة ومعاه أي بيانات.
   { path: 'admin', renderMode: RenderMode.Client },
