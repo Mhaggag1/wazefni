@@ -1,0 +1,130 @@
+functionsDirectory = "/tmp/wazefni/netlify/functions"
+functionsDirectoryOrigin = "config"
+redirectsOrigin = "config"
+plugins = []
+headers = []
+
+[build]
+publish = "/tmp/wazefni/web/dist/web/browser"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "npm --prefix api ci --no-audit --no-fund && npm --prefix api run db:pg:generate && npm --prefix api run build && npm --prefix web ci --no-audit --no-fund && npm --prefix web run build"
+functions = "/tmp/wazefni/netlify/functions"
+
+[build.environment]
+NODE_VERSION = "22"
+API_URL = "https://wazefni.netlify.app"
+PRERENDER_MAX_JOBS = "0"
+PRERENDER_MAX_PAGES = "0"
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[functions]
+
+[functions."*"]
+
+[[redirects]]
+from = "/وظائف/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/jobs/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/city/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/company/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/category/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/niche/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/admin"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/articles/*"
+to = "/index.csr.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]

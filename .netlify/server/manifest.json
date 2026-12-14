@@ -1,0 +1,1 @@
+{"server":{"bundler":"nft","mainFile":"/tmp/wazefni/netlify/server/index.mjs","path":"/tmp/wazefni/.netlify/server/server.tgz","runtime":"js","runtimeVersion":"nodejs24.x","routes":[{"pattern":"/*","expression":"^(?:\\/(.*))\\/?$","prefer_static":true}]},"system":{"arch":"x64","platform":"linux"},"timestamp":1797273029245,"version":1}

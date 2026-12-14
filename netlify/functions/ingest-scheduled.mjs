@@ -111,6 +111,9 @@ function safeParse(text) {
   }
 }
 
+// الجدول لازم يكون نص ثابت هنا: Netlify بيقرأ config.schedule بتحليل
+// الستاتيك وقت النشر، ومش بيدوّر على قيمة متغيّر — لو حطّينا SCHEDULE
+// الفنكشن بتتنشر من غير جدول (schedule: null) والـ cron مش بيضرب خالص.
 export const config = {
-  schedule: SCHEDULE,
+  schedule: '*/15 * * * *',
 };
