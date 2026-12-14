@@ -19,18 +19,28 @@ Neon Postgres  →  /api/jobs بيقرأ من نفس الداتابيز، فال
 
 ### ١. جداول حالة السحب في داتابيز الإنتاج
 
-الكود على `main` بيستخدم ٤ جداول مش موجودة في Neon حاليًا
-(`IngestState`, `IngestLease`, `IngestRun`, `AlertDelivery`).
-من غيرها `POST /api/admin/ingest` بالوضع `batch` بيرجع خطأ Prisma `P2021`
-(الجدول مش موجود)، والسحب ما بيبدأش أصلًا.
+الكود على `main` بيستخدم جداول مش موجودة في Neon حاليًا. من غيرها
+`POST /api/admin/ingest` بالوضع `batch` بيرجع `P2021` (الجدول مش موجود)،
+والسحب ما بيبدأش أصلًا.
+
+**متعملش `npm run db:pg:push` على الإنتاج دلوقتي.** الفرق الكامل بين السكيما
+والداتابيز فيه كمان تغيير على `JobAlert` (بيشيل عمود `confirmed` ويضيف أعمدة
+`NOT NULL` من غير default) — ده جزء من ميزة تنبيهات الإيميل، ومش محتاجه السحب،
+ومحتاج قرار منفصل. `db push` هيرفض التغيير ده من غير `--accept-data-loss`،
+فالأمر هيفشل من غير ما يعمل حاجة — بس الأفضل نبعد عنه.
+
+المطلوب للسحب ٣ جداول بس، والملف `docs/sql/ingest-tables.sql` فيه الـ DDL
+(٣ `CREATE TABLE` + ١ `CREATE INDEX`، مفيش `DROP` ولا `ALTER` على أي جدول موجود):
 
 ```bash
-cd api
-DATABASE_URL='<Neon connection string>' npm run db:pg:push
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/sql/ingest-tables.sql
 ```
 
-`db:pg:push` بيستخدم `prisma/schema.postgres.prisma` المولّد من `schema.prisma`،
-فمفيش نسختين بيتفرقوا مع الوقت. الأمر إضافي (بيضيف الجداول الناقصة) ومش بيمسح بيانات.
+الملف مولّد بـ `prisma migrate diff --from-url <Neon> --to-schema-datamodel
+prisma/schema.postgres.prisma --script` وبعدين اتشال منه كل حاجة بتلمس جداول
+موجودة، فالـ DDL هو نفسه اللي Prisma كان هيكتبه.
+
+`AlertDelivery` وجداول تنبيهات الإيميل تتحل بعدين في تغيير منفصل.
 
 ### ٢. نشر السايت من `main`
 
