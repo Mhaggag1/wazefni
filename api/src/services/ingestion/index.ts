@@ -123,6 +123,26 @@ async function markSource(
 }
 
 /**
+ * بيسجّل إن المصدر ابتدى دلوقتي — قبل السحب مش بعده.
+ *
+ * ليه؟ لو العملية ماتت في النص (تايم أوت الفنكشن، إعادة تشغيل، OOM) مفيش
+ * markSource بيوصل، فالصف بيفضل على آخر حالة قديمة أو NULL. ده اللي حصل مع
+ * Jooble: ٣٤٢٨ وظيفة في الداتابيز و lastRunAt فاضي، يعني فشل خاص بـ Jooble
+ * كان هيبان كأنه "مصدر ما اشتغلش أصلًا" بدل ما يبان كفشل.
+ * الحالة 'running' بتفضل ظاهرة لحد ما markSource يكتب النتيجة الحقيقية.
+ */
+async function markSourceStarted(sourceId: string): Promise<void> {
+  await prisma.source
+    .update({
+      where: { id: sourceId },
+      data: { lastRunAt: new Date(), lastStatus: 'running', lastError: null },
+    })
+    .catch(() => {
+      // التسجيل مش أهم من السحب
+    });
+}
+
+/**
  * تشغيل السحب. كل تشغيل بيتسجّل في IngestRun — منه لوحة التحكم بتقرأ
  * آخر تشغيل ومدته ونتيجته، ومن غير سجل مش ممكن نقول "السحب شغال" بثقة.
  */
@@ -202,6 +222,7 @@ export async function runIngestion(options: RunOptions = {}): Promise<SourceRunR
 async function runSourceFull(source: JobSource, caches: IngestCaches): Promise<SourceRunResult> {
   const startedAt = Date.now();
   const record = await upsertSourceRecord(source);
+  await markSourceStarted(record.id);
   const result = emptyResult(source);
 
   if (!source.isConfigured()) {
@@ -387,6 +408,8 @@ async function processSourceBatch(
     console.log(`[ingest:${source.key}] skipped — مفاتيحه مش موجودة`);
     return { result, nextOffset: 0, complete: true };
   }
+
+  await markSourceStarted(record.id);
 
   let rawJobs: RawJob[];
   try {
