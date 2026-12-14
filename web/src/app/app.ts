@@ -35,7 +35,10 @@ export class App {
         this.menuOpen.set(false);
         // لما بانر الكوكيز ظاهر، السكرول بيحصل جوه app-root مش في النافذة،
         // فبنرجّع الصفحة الجديدة لأولها بنفسنا (Angular بيرجّع النافذة بس).
-        this.host.nativeElement.scrollTo({ top: 0 });
+        // وقت الـ prerender الـ host مفيش فيه scrollTo (DOM من غير متصفح)،
+        // فبننده عليها بس لو موجودة بدل ما البيلد يرمي TypeError لكل مسار.
+        const host = this.host.nativeElement;
+        if (typeof host?.scrollTo === 'function') host.scrollTo({ top: 0 });
       });
   }
 
