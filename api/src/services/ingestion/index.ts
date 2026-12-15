@@ -10,6 +10,7 @@ import { careerjetSource } from './sources/careerjet';
 import { joobleSource } from './sources/jooble';
 import { jsearchSource } from './sources/jsearch';
 import { remoteOkSource } from './sources/remoteok';
+import { smartRecruitersSource } from './sources/smartrecruiters';
 import { SKILL_NAMES } from './taxonomy';
 import type { JobSource, RawJob } from './types';
 
@@ -23,6 +24,7 @@ export const ALL_SOURCES: JobSource[] = [
   leverSource,
   ashbySource,
   workableSource,
+  smartRecruitersSource,
 ];
 
 export interface SourceRunResult {

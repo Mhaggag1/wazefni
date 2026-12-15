@@ -107,3 +107,19 @@ select "startedAt", "durationMs", ok, created, errors, left(coalesce(error,''),1
   و`pruneStaleJobs` بيمسح بعد ٤٥ يوم. يعني السحب لازم يلف دورة كاملة أسرع من
   ١٤ يوم وإلا الوظايف بتختفي قبل ما السحب يرجع يشوفها — وده سبب إن الجدول
   كل ١٥ دقيقة مش مرة في اليوم.
+
+## مصدر SmartRecruiters (١٥ ديسمبر ٢٠٢٦)
+
+إعلانات الشركات نفسها على الـ Posting API العام بتاعهم: مفيش مفتاح، مفيش scraping،
+والرابط بيروح على صفحة الإعلان الحقيقية. الـ API بيشتغل شركة شركة (مفيش بحث عام
+بيفلتر بالموقع)، فالقائمة إعداد مش كود:
+
+| المتغيّر | المعنى |
+| --- | --- |
+| `SMART_RECRUITERS_COMPANIES` | `"token:الاسم,token2:الاسم2"` — فاضي = القائمة الافتراضية في الكود |
+| `SMART_RECRUITERS_COUNTRIES` | أكواد الدول، الافتراضي `eg,sa,ae,kw,qa` |
+| `SMART_RECRUITERS_MAX_AGE_DAYS` | أقدم إعلان بيتفحص بالتفاصيل (٤٥ يوم) |
+| `SMART_RECRUITERS_MAX_DETAILS` | سقف طلبات التفاصيل في التشغيل (٢٥٠، الأحدث الأول) |
+
+سحب مصدر واحد بس: `npm run ingest -- --source=smartrecruiters`.
+الإعلان بيتقبل بس لو `active: true` في نداء التفاصيل.
