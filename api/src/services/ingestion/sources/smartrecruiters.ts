@@ -284,7 +284,9 @@ export const smartRecruitersSource: JobSource = {
       return bTime - aTime;
     });
 
-    const selected = candidates.slice(0, maxDetails);
+    // تخطّي أول N مرشح — للتشغيل على دفعات من غير ما نعيد نفس الأحدث كل مرة
+    const skip = Number(process.env.SMART_RECRUITERS_SKIP) || 0;
+    const selected = candidates.slice(skip, skip + maxDetails);
     if (selected.length < candidates.length) {
       console.log(
         `[ingest:smartrecruiters] سقف التفاصيل ${maxDetails} — فحصنا ${selected.length} من ${candidates.length}`,
