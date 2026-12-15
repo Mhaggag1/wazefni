@@ -283,10 +283,11 @@ function applyDuplicate(
     salaryPeriod: target.salaryPeriod ?? job.salaryPeriod,
     city: target.city ?? job.city,
     country: target.country ?? job.country,
-    isRemote: target.isRemote || job.isRemote,
+    // الدمج بيكمّل الفاضي بس. أي حقل عنده قيمة بيتساب زي ما هو — مفيش مصدر
+    // جديد بيغيّر بيانات إعلان موجود (١٥ ديسمبر، قرار المالك).
+    isRemote: target.isRemote,
     remoteRegion: target.remoteRegion ?? job.remoteRegion,
-    description:
-      job.description.length > target.description.length ? job.description : target.description,
+    description: target.description.trim().length ? target.description : job.description,
   };
 
   Object.assign(target, merged);
