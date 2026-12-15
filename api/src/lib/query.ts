@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const jobListQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
+  // بحث مباشر برابط الإعلان الأصلي — بيستخدمه ناشر الريلز عشان يوصل لصفحة الوظيفة على الموقع.
+  sourceUrl: z.string().trim().max(500).optional(),
   city: z.string().trim().max(80).optional(),
   category: z.string().trim().max(80).optional(),
   type: z.string().trim().max(40).optional(),

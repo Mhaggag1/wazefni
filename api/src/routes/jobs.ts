@@ -51,6 +51,7 @@ jobsRouter.get('/', async (req, res) => {
 
   const {
     q,
+    sourceUrl,
     city,
     category,
     type,
@@ -67,6 +68,8 @@ jobsRouter.get('/', async (req, res) => {
 
   // الوظائف المنتهية (عدّت عليها JOB_TTL_DAYS من آخر ظهور) مش بتظهر في القوائم
   const filters: Prisma.JobWhereInput[] = [activeJobWhere()];
+
+  if (sourceUrl) filters.push({ sourceUrl: { equals: sourceUrl } });
 
   if (q) {
     filters.push({
