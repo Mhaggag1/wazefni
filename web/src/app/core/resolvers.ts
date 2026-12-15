@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, makeStateKey, TransferState } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { ApiService } from './api.service';
@@ -41,15 +41,25 @@ export const jobsResolver: ResolveFn<JobListResponse | null> = (route) => {
 
 export const jobResolver: ResolveFn<JobDetail | null | undefined> = (route) => {
   const api = inject(ApiService);
+  const state = inject(TransferState);
   const slug = route.paramMap.get('slug');
   if (!slug) return of(null);
+
+  // نسخة الوظيفة اللي اتجابت وقت البيلد بتتحفظ مع الصفحة، فلو الطلب في
+  // المتصفح فشل أو عدّى وقته، بنعرض نفس البيانات اللي الزائر شايفها أصلًا
+  // (واللي فيها رابط التقديم) بدل ما نقول له إن الإعلان اتشال.
+  const key = makeStateKey<JobDetail>(`job-detail:${slug}`);
+
   return api.getJob(slug).pipe(
+    map((job) => {
+      state.set(key, job);
+      return job;
+    }),
     catchError((error: unknown) => {
-      // 404 بس معناها إن الإعلان مش موجود فعلًا. أي فشل تاني (شبكة، 500،
-      // تايم أوت) مش دليل على كده، فبنرجّع undefined والصفحة المترندرة بتفضل
-      // زي ما هي بدل ما تقول للزائر "الوظيفة اتشالت".
+      // 404 بس معناها إن الإعلان مش موجود فعلًا.
       if (error instanceof HttpErrorResponse && error.status === 404) return of(null);
-      return of(undefined);
+      // فشل مؤقت: البيانات المترندرة لو موجودة، وإلا حالة خطأ فيها زر تحديث.
+      return of(state.get(key, undefined));
     }),
   );
 };
