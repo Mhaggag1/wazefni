@@ -197,12 +197,20 @@
       </section>
     }
   </div>
-} @else {
+} @else if (job() === null) {
   <div class="container section">
     <div class="empty-state">
       <strong>الوظيفة غير موجودة أو اتشالت</strong>
       <p>يمكن الإعلان انتهى أو الرابط غلط. جرّب تشوف الوظائف المتاحة.</p>
       <a class="btn btn-primary btn-sm" routerLink="/jobs">تصفح الوظائف</a>
+    </div>
+  </div>
+} @else {
+  <div class="container section">
+    <div class="empty-state">
+      <strong>مش قادرين نحدّث بيانات الوظيفة دلوقتي</strong>
+      <p>الصفحة نفسها موجودة، بس الاتصال بالسيرفر اتقطع. جرّب تحديث الصفحة بعد شوية.</p>
+      <button class="btn btn-primary btn-sm" type="button" (click)="reload()">حدّث الصفحة</button>
     </div>
   </div>
 }

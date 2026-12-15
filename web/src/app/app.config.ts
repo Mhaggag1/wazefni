@@ -1,6 +1,6 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -20,6 +20,8 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
       }),
     ),
-    provideClientHydration(),
+    // ردود الـ API اللي اتجابت وقت البيلد بتتنقل للمتصفح، فالـ resolver مبيعيدش الطلب.
+    // من غير كده الصفحة المترندرة كانت بتتبدّل بـ"الوظيفة غير موجودة" لو الطلب فشل.
+    provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: false })),
   ],
 };

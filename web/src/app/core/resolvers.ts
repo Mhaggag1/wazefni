@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
@@ -38,11 +39,19 @@ export const jobsResolver: ResolveFn<JobListResponse | null> = (route) => {
   return api.getJobs(params).pipe(catchError(() => of(null)));
 };
 
-export const jobResolver: ResolveFn<JobDetail | null> = (route) => {
+export const jobResolver: ResolveFn<JobDetail | null | undefined> = (route) => {
   const api = inject(ApiService);
   const slug = route.paramMap.get('slug');
   if (!slug) return of(null);
-  return api.getJob(slug).pipe(catchError(() => of(null)));
+  return api.getJob(slug).pipe(
+    catchError((error: unknown) => {
+      // 404 بس معناها إن الإعلان مش موجود فعلًا. أي فشل تاني (شبكة، 500،
+      // تايم أوت) مش دليل على كده، فبنرجّع undefined والصفحة المترندرة بتفضل
+      // زي ما هي بدل ما تقول للزائر "الوظيفة اتشالت".
+      if (error instanceof HttpErrorResponse && error.status === 404) return of(null);
+      return of(undefined);
+    }),
+  );
 };
 
 export const articlesResolver: ResolveFn<HomeData['articles'] | null> = () => {

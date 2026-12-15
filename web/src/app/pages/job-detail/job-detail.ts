@@ -29,7 +29,7 @@ export class JobDetailPage {
   private readonly seo = inject(SeoService);
   private readonly store = inject(SavedJobsService);
 
-  readonly job = input<JobDetail | null>(null);
+  readonly job = input<JobDetail | null | undefined>(undefined);
 
   protected readonly saved = signal(false);
   protected readonly applied = signal(false);
@@ -73,6 +73,11 @@ export class JobDetailPage {
     if (this.store.isApplied(card.slug)) this.store.unmarkApplied(card.slug);
     else this.store.markApplied(card.slug);
     this.applied.set(this.store.isApplied(card.slug));
+  }
+
+  /** إعادة تحميل الصفحة لما الطلب يفشل */
+  protected reload(): void {
+    if (typeof location !== 'undefined') location.reload();
   }
 
   protected readonly formatNumber = formatNumber;
@@ -149,6 +154,10 @@ export class JobDetailPage {
 
     effect(() => {
       const job = this.job();
+
+      // undefined = الطلب فشل (شبكة/سيرفر) مش إن الوظيفة اتشالت. بنسيب
+      // العنوان والميتا اللي اتجابوا وقت البيلد زي ما هم.
+      if (job === undefined) return;
 
       if (!job) {
         setStatus(404);
