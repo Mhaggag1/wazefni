@@ -133,12 +133,57 @@ function slugParams(prefix: string, limit = Infinity) {
   };
 }
 
+/**
+ * صفحات الوظائف اللي بتترندر في البيلد: أحدث N وظيفة بترتيب الـ API (sort=latest).
+ *
+ * ليه مش أول N من الـ sitemap؟ لأن ترتيب الـ sitemap مش بالأحدث، فأول N منه
+ * بيطلع وظايف قديمة. اللي بيهمنا هو الوظايف اللي بتتنشر دلوقتي وبتتشارك على
+ * السوشيال، فهي اللي لازم يكون ليها HTML فيه عنوانها ووصفها.
+ *
+ * لو الـ API مش متاح، بنرجع لسلوك الـ sitemap القديم بدل ما البيلد يطلع من غير وظايف.
+ */
+function latestJobParams(limit: number) {
+  return async (): Promise<Array<Record<string, string>>> => {
+    const api = readEnv('API_URL');
+    if (!api) return slugParams('jobs', limit)();
+
+    const base = `${stripTrailingSlash(api)}/api`;
+    const perPage = 50; // أقصى limit في الـ API
+    const slugs: string[] = [];
+
+    for (let page = 1; slugs.length < limit && page <= 20; page++) {
+      try {
+        const response = await fetch(`${base}/jobs?sort=latest&limit=${perPage}&page=${page}`, {
+          headers: { accept: 'application/json' },
+        });
+        if (!response.ok) break;
+        const body = (await response.json()) as {
+          data?: Array<{ slug?: string }>;
+          meta?: { hasNext?: boolean };
+        };
+        for (const item of body.data ?? []) {
+          if (item.slug) slugs.push(item.slug);
+        }
+        if (!body.meta?.hasNext) break;
+      } catch (error) {
+        console.warn(`[prerender] فشل قراءة أحدث الوظايف: ${(error as Error).message}`);
+        break;
+      }
+    }
+
+    if (!slugs.length) return slugParams('jobs', limit)();
+
+    console.log(`[prerender] ${slugs.length} وظيفة من الـ API (أحدث ${limit})`);
+    return slugs.slice(0, limit).map((slug) => ({ slug }));
+  };
+}
+
 export const serverRoutes: ServerRoute[] = [
   ...STATIC_ROUTES.map<ServerRoute>((path) => ({ path, renderMode: RenderMode.Prerender })),
   {
     path: 'jobs/:slug',
     renderMode: RenderMode.Prerender,
-    getPrerenderParams: slugParams('jobs', MAX_JOB_PAGES),
+    getPrerenderParams: latestJobParams(MAX_JOB_PAGES),
   },
   {
     path: 'category/:slug',

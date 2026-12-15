@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <title>وظّفني — وظائف في مكان واحد</title>
     <base href="/" />
+    <script>
+      // لينكات قديمة بالشكل #/jobs/<slug>: الـ router بيمشي على المسار مش الـ hash،
+      // فكانت بتفتح الرئيسية بدل الوظيفة. بنحوّلها للمسار الحقيقي قبل ما التطبيق يقوم.
+      if (location.hash.indexOf('#/') === 0) {
+        location.replace(location.hash.slice(1) + location.search);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
